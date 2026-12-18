@@ -1,77 +1,38 @@
-/**
- * Tests for extract.ts — Claude-powered note and book info extraction.
- *
- * These tests verify:
- *  1. extractNoteOnly — strips book identification, returns chapter + clean note
- *  2. extractBookInfo — returns structured book info including null title when
- *     no book is mentioned (the most critical edge case for the fallback flow)
- *
- * Strategy: mock the global `fetch` to return canned Claude API responses.
- * We never hit the real Claude API in tests — this keeps tests fast, free,
- * and deterministic regardless of network or API key availability.
- */
+/** OpenAI extraction contract tests. Live model quality is checked separately. */
+import { extractNoteOnly, extractBookInfo, amendNote, ExtractError } from '../extract';
 
-import { extractNoteOnly, extractBookInfo, ExtractError } from '../extract';
-
-// ---------------------------------------------------------------------------
-// Helpers — build fake Claude API responses
-// ---------------------------------------------------------------------------
-
-/**
- * Builds a minimal Claude /v1/messages response that looks like a successful
- * tool_use call. `input` is what Claude "returned" as the structured output.
- */
-function makeClaudeResponse(input: Record<string, unknown>, stopReason = 'tool_use'): Response {
+function makeOpenAIResponse(input: Record<string, unknown>): Response {
   return {
     ok: true,
     json: async () => ({
-      stop_reason: stopReason,
-      content: [
-        {
-          type: 'tool_use',
-          name: 'extract_reading_note',
-          input,
-        },
+      status: 'completed',
+      output: [
+        { type: 'reasoning', summary: [] },
+        { type: 'message', content: [{ type: 'output_text', text: JSON.stringify(input) }] },
       ],
     }),
   } as unknown as Response;
 }
 
-/**
- * Simulates a response cut off before any tool_use block was emitted at all —
- * the most severe truncation case.
- */
 function makeTruncatedNoToolResponse(): Response {
   return {
     ok: true,
     json: async () => ({
-      stop_reason: 'max_tokens',
-      content: [{ type: 'text', text: '{"chapter": null, "blocks": [' }],
+      status: 'incomplete',
+      incomplete_details: { reason: 'max_output_tokens' },
+      output: [],
     }),
   } as unknown as Response;
 }
 
-/**
- * Builds a failed Claude API response (e.g. rate limit, server error).
- */
-function makeClaudeErrorResponse(status: number): Response {
-  return {
-    ok: false,
-    status,
-    json: async () => ({ error: { message: 'API error' } }),
-  } as unknown as Response;
+function makeOpenAIErrorResponse(status: number): Response {
+  return { ok: false, status } as Response;
 }
 
-/**
- * Builds a Claude response where the content array has no tool_use block —
- * simulates Claude responding with plain text instead of a structured output.
- */
-function makeClaudeNoToolResponse(): Response {
+function makeOpenAINoToolResponse(): Response {
   return {
     ok: true,
-    json: async () => ({
-      content: [{ type: 'text', text: 'I cannot help with that.' }],
-    }),
+    json: async () => ({ status: 'completed', output: [] }),
   } as unknown as Response;
 }
 
@@ -95,13 +56,13 @@ afterEach(() => {
 
 describe('extractNoteOnly', () => {
   /**
-   * Happy path: Claude returns a chapter reference AND a clean note.
-   * Verifies that extractNoteOnly correctly parses the tool_use block
+   * Happy path: OpenAI returns a chapter reference AND a clean note.
+   * Verifies that extractNoteOnly correctly parses the output_text message
    * and returns both fields as-is.
    */
-  it('returns chapter and blocks when Claude responds with both fields', async () => {
+  it('returns chapter and blocks when OpenAI responds with both fields', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce(
-      makeClaudeResponse({
+      makeOpenAIResponse({
         chapter: 'chapter 5',
         blocks: [{ type: 'thought', text: 'I found the section on decision fatigue particularly compelling.', location: null }],
       })
@@ -118,13 +79,13 @@ describe('extractNoteOnly', () => {
 
   /**
    * Transcripts often don't mention a chapter at all — e.g. "I read some
-   * of this book today, really liked the part about X". Claude should return
+   * of this book today, really liked the part about X". OpenAI should return
    * null for chapter in this case, and extractNoteOnly must pass that through
    * without substituting a default.
    */
   it('returns null chapter when the transcript has no chapter reference', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce(
-      makeClaudeResponse({
+      makeOpenAIResponse({
         chapter: null,
         blocks: [{ type: 'thought', text: 'The section on habits was insightful.', location: null }],
       })
@@ -137,12 +98,12 @@ describe('extractNoteOnly', () => {
   });
 
   /**
-   * When the Claude API returns a non-2xx status (e.g. 429 rate limit, 500
+   * When the OpenAI API returns a non-2xx status (e.g. 429 rate limit, 500
    * server error), extractNoteOnly should throw ExtractError with the status
    * code in the message. It must NOT silently return garbage data.
    */
-  it('throws ExtractError when the Claude API returns a non-ok status', async () => {
-    (global.fetch as jest.Mock).mockResolvedValueOnce(makeClaudeErrorResponse(429));
+  it('throws ExtractError when the OpenAI API returns a non-ok status', async () => {
+    (global.fetch as jest.Mock).mockResolvedValueOnce(makeOpenAIErrorResponse(429));
 
     // Must throw ExtractError with the status code in the message so callers
     // can surface a meaningful error to the user (not a generic crash).
@@ -152,13 +113,13 @@ describe('extractNoteOnly', () => {
   });
 
   /**
-   * If Claude returns a response without a tool_use block (e.g. it refuses
+   * If OpenAI returns a response without a output_text message (e.g. it refuses
    * or replies with plain text), extractNoteOnly must throw ExtractError
    * rather than returning undefined fields. This guards against silent data
    * corruption in the database.
    */
-  it('throws ExtractError when Claude response contains no tool_use block', async () => {
-    (global.fetch as jest.Mock).mockResolvedValueOnce(makeClaudeNoToolResponse());
+  it('throws ExtractError when OpenAI response contains no output_text message', async () => {
+    (global.fetch as jest.Mock).mockResolvedValueOnce(makeOpenAINoToolResponse());
 
     await expect(
       extractNoteOnly('Some transcript text.', 'Test Book', 'Test Author')
@@ -166,12 +127,12 @@ describe('extractNoteOnly', () => {
   });
 
   /**
-   * Quote capture: when the user says "quote ... end quote", Claude should
+   * Quote capture: when the user says "quote ... end quote", OpenAI should
    * return a quote block. This is the core new behavior in T03.
    */
   it('returns a quote block when the transcript contains a quote signal', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce(
-      makeClaudeResponse({
+      makeOpenAIResponse({
         chapter: null,
         blocks: [
           { type: 'thought', text: 'There was a great line in this chapter.', location: null },
@@ -193,14 +154,14 @@ describe('extractNoteOnly', () => {
   /**
    * Regression test for the bug where a long, quote-heavy note got cut off by
    * a fixed max_tokens ceiling, producing corrupted data. If the first attempt
-   * comes back truncated (stop_reason: 'max_tokens'), extractNoteOnly must
+   * comes back truncated (status: 'incomplete'), extractNoteOnly must
    * retry once with a larger budget rather than trusting the incomplete output.
    */
   it('retries with a larger budget when the first attempt is truncated', async () => {
     (global.fetch as jest.Mock)
       .mockResolvedValueOnce(makeTruncatedNoToolResponse())
       .mockResolvedValueOnce(
-        makeClaudeResponse({
+        makeOpenAIResponse({
           chapter: null,
           blocks: [
             { type: 'quote', text: 'A long quote that needed more room to generate.', location: 'page 100' },
@@ -235,13 +196,13 @@ describe('extractNoteOnly', () => {
 
   /**
    * Defends against a malformed-but-structurally-present response — e.g.
-   * Claude's tool call input is missing `blocks` entirely. Must throw rather
+   * OpenAI's tool call input is missing `blocks` entirely. Must throw rather
    * than let `undefined` flow through to JSON.stringify(undefined), which
    * would write invalid data to the database.
    */
   it('throws ExtractError when blocks is missing from the response', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce(
-      makeClaudeResponse({ chapter: null })
+      makeOpenAIResponse({ chapter: null })
     );
 
     await expect(
@@ -261,7 +222,7 @@ describe('extractBookInfo', () => {
    */
   it('returns title, author, chapter, and blocks when the book is clearly mentioned', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce(
-      makeClaudeResponse({
+      makeOpenAIResponse({
         title: 'High Output Management',
         author: 'Andy Grove',
         chapter: 'chapter 3',
@@ -281,7 +242,7 @@ describe('extractBookInfo', () => {
 
   /**
    * CRITICAL: when the user speaks a note without mentioning any book — e.g.
-   * "Just a quick thought about what I read today" — Claude should return
+   * "Just a quick thought about what I read today" — OpenAI should return
    * null for title. This is the trigger for the useRecording fallback that
    * routes the note to the most recently recorded book.
    *
@@ -290,7 +251,7 @@ describe('extractBookInfo', () => {
    */
   it('returns null title when the transcript mentions no book', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce(
-      makeClaudeResponse({
+      makeOpenAIResponse({
         title: null,
         author: null,
         chapter: null,
@@ -314,7 +275,7 @@ describe('extractBookInfo', () => {
    */
   it('returns null author when the transcript does not mention one', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce(
-      makeClaudeResponse({
+      makeOpenAIResponse({
         title: 'Thinking, Fast and Slow',
         author: null,
         chapter: null,
@@ -331,14 +292,86 @@ describe('extractBookInfo', () => {
   });
 
   /**
-   * Same error handling contract as extractNoteOnly: non-ok Claude response
+   * Same error handling contract as extractNoteOnly: non-ok OpenAI response
    * must throw ExtractError, not return partial data.
    */
-  it('throws ExtractError when the Claude API returns a non-ok status', async () => {
-    (global.fetch as jest.Mock).mockResolvedValueOnce(makeClaudeErrorResponse(500));
+  it('throws ExtractError when the OpenAI API returns a non-ok status', async () => {
+    (global.fetch as jest.Mock).mockResolvedValueOnce(makeOpenAIErrorResponse(500));
 
     await expect(
       extractBookInfo('Some transcript.')
     ).rejects.toThrow(ExtractError);
+  });
+});
+
+
+describe('Responses API contract', () => {
+  const note = { chapter: null, blocks: [{ type: 'thought', text: 'An idea.', location: null }] };
+
+  it('sends Terra medium with strict schemas, existing OpenAI auth, and no storage', async () => {
+    (global.fetch as jest.Mock).mockResolvedValueOnce(makeOpenAIResponse(note));
+    await extractNoteOnly('An idea.', 'Test Book', null);
+    const [url, options] = (global.fetch as jest.Mock).mock.calls[0];
+    const body = JSON.parse(options.body);
+    expect(url).toBe('https://api.openai.com/v1/responses');
+    expect(options.headers.Authorization).toBe('Bearer test-openai-key');
+    expect(body).toMatchObject({
+      model: 'gpt-6.1-terra', reasoning: { effort: 'medium' }, store: false,
+      text: { format: { type: 'json_schema', strict: true } },
+    });
+    function checkObjects(schema: any) {
+      if (schema.type === 'object') expect(schema.additionalProperties).toBe(false);
+      Object.values(schema.properties ?? {}).forEach(checkObjects);
+      if (schema.items) checkObjects(schema.items);
+    }
+    checkObjects(body.text.format.schema);
+    expect(body.max_output_tokens).toBeGreaterThan(25000);
+  });
+
+  it('increases the reasoning/output budget on truncation', async () => {
+    (global.fetch as jest.Mock)
+      .mockResolvedValueOnce(makeTruncatedNoToolResponse())
+      .mockResolvedValueOnce(makeOpenAIResponse(note));
+    await extractNoteOnly('An idea.', 'Test Book', null);
+    const budgets = (global.fetch as jest.Mock).mock.calls.map(([, options]) => JSON.parse(options.body).max_output_tokens);
+    expect(budgets[1]).toBeGreaterThan(budgets[0]);
+  });
+
+  it.each([
+    { status: 'completed', output: [{ type: 'message', content: [{ type: 'refusal', refusal: 'Declined' }] }] },
+    { status: 'incomplete', incomplete_details: { reason: 'content_filter' }, output: [] },
+    { status: 'failed', output: [] },
+    { status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: '{bad JSON' }] }] },
+  ])('rejects refusals, failures, and malformed JSON without retrying (%#)', async response => {
+    (global.fetch as jest.Mock).mockResolvedValueOnce({ ok: true, json: async () => response });
+    await expect(extractBookInfo('Some transcript.')).rejects.toThrow(ExtractError);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects malformed blocks rather than saving them', async () => {
+    (global.fetch as jest.Mock).mockResolvedValueOnce(makeOpenAIResponse({
+      chapter: null, blocks: [{ type: 'quote', text: 123, location: null }],
+    }));
+    await expect(extractNoteOnly('An idea.', 'Test Book', null)).rejects.toThrow(ExtractError);
+  });
+
+  it('does not trust parseable output when status is incomplete', async () => {
+    const response: any = makeOpenAIResponse(note);
+    const completed = await response.json();
+    (global.fetch as jest.Mock)
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ ...completed, status: 'incomplete', incomplete_details: { reason: 'max_output_tokens' } }) })
+      .mockResolvedValueOnce(makeOpenAIResponse(note));
+    await expect(extractNoteOnly('An idea.', 'Test Book', null)).resolves.toEqual(note);
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('applies amendments through the same OpenAI endpoint and preserves quote locations', async () => {
+    const blocks = [{ type: 'quote' as const, text: 'A corrected quote.', location: 'page 4' }];
+    (global.fetch as jest.Mock).mockResolvedValueOnce(makeOpenAIResponse({ blocks }));
+    await expect(amendNote(blocks, 'Correct the quote.', 'Test Book', null)).resolves.toEqual(blocks);
+    const body = JSON.parse((global.fetch as jest.Mock).mock.calls[0][1].body);
+    expect(body.text.format.name).toBe('amend_reading_note');
+    expect(body.text.format.schema.additionalProperties).toBe(false);
+    expect(body.text.format.schema.properties.blocks.items.additionalProperties).toBe(false);
   });
 });
