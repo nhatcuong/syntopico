@@ -1,6 +1,8 @@
 import { NoteBlock } from '../types/note';
 
-const ANTHROPIC_API_KEY = process.env.EXPO_PUBLIC_ANTHROPIC_API_KEY;
+const OPENAI_API_KEY = process.env.EXPO_PUBLIC_OPENAI_API_KEY;
+const TEXT_MODEL = process.env.EXPO_PUBLIC_OPENAI_TEXT_MODEL || 'gpt-6.1-terra';
+const REASONING_EFFORT = process.env.EXPO_PUBLIC_OPENAI_REASONING_EFFORT || 'medium';
 
 export type ExtractedNote = {
   title: string | null;
@@ -16,86 +18,121 @@ export class ExtractError extends Error {
   }
 }
 
-const MIN_MAX_TOKENS = 512;
-const MAX_MAX_TOKENS = 4096;
+// Responses counts reasoning tokens and visible JSON against the same budget.
+const REASONING_TOKEN_RESERVE = 25000;
+const RETRY_MAX_OUTPUT_TOKENS = 50000;
 
-// Rough token estimate — good enough for sizing an output budget, not for billing.
-function estimateTokens(text: string): number {
-  return Math.ceil(text.length / 4);
+function computeMaxTokens(text: string): number {
+  const visibleTokens = Math.min(4096, Math.max(512, Math.ceil(text.length / 4 * 1.4 + 300)));
+  return REASONING_TOKEN_RESERVE + visibleTokens;
 }
 
-// Output is mostly a restructuring of the input (quotes near-verbatim, thoughts
-// cleaned up but similar length) plus fixed JSON overhead per block, so it
-// scales with input size. Floored/capped to bound both ends.
-function computeMaxTokens(inputText: string): number {
-  const estimated = Math.round(estimateTokens(inputText) * 1.4 + 300);
-  return Math.min(MAX_MAX_TOKENS, Math.max(MIN_MAX_TOKENS, estimated));
-}
+type ExtractionSchema = {
+  name: string;
+  description: string;
+  input_schema: Record<string, unknown>;
+};
 
-async function callClaudeTool(
+async function callStructuredOutput(
   maxTokens: number,
-  tool: Record<string, any>,
+  definition: ExtractionSchema,
   userMessage: string
-): Promise<{ input: any; truncated: boolean }> {
-  if (!ANTHROPIC_API_KEY || ANTHROPIC_API_KEY === 'your_anthropic_api_key_here') {
-    throw new ExtractError('Anthropic API key not set in .env');
+): Promise<{ input: Record<string, unknown> | null; truncated: boolean }> {
+  if (!OPENAI_API_KEY || OPENAI_API_KEY === 'your_openai_api_key_here') {
+    throw new ExtractError('OpenAI API key not set in .env');
+  }
+  if (!['none', 'low', 'medium', 'high', 'xhigh', 'max'].includes(REASONING_EFFORT)) {
+    throw new ExtractError('Invalid OpenAI reasoning effort in .env');
   }
 
-  const response = await fetch('https://api.anthropic.com/v1/messages', {
+  const response = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'x-api-key': ANTHROPIC_API_KEY,
-      'anthropic-version': '2023-06-01',
+      Authorization: `Bearer ${OPENAI_API_KEY}`,
     },
     body: JSON.stringify({
-      model: 'claude-opus-4-6',
-      max_tokens: maxTokens,
-      tools: [tool],
-      tool_choice: { type: 'tool', name: tool.name },
-      messages: [{ role: 'user', content: userMessage }],
+      model: TEXT_MODEL,
+      reasoning: { effort: REASONING_EFFORT },
+      max_output_tokens: maxTokens,
+      store: false,
+      instructions: definition.description,
+      input: [{ role: 'user', content: userMessage }],
+      text: {
+        format: {
+          type: 'json_schema',
+          name: definition.name,
+          strict: true,
+          schema: definition.input_schema,
+        },
+      },
     }),
   });
 
   if (!response.ok) {
-    throw new ExtractError(`Claude API error: ${response.status}`);
+    throw new ExtractError(`OpenAI API error: ${response.status}`);
   }
 
   const json = await response.json();
-  const truncated = json.stop_reason === 'max_tokens';
-  const toolUse = json.content?.find((b: any) => b.type === 'tool_use');
-
-  if (!toolUse) {
-    if (truncated) return { input: null, truncated: true };
-    throw new ExtractError('No structured output from Claude');
+  if (json.status === 'incomplete' && json.incomplete_details?.reason === 'max_output_tokens') {
+    return { input: null, truncated: true };
+  }
+  if (json.status !== 'completed') {
+    throw new ExtractError('OpenAI extraction did not complete');
   }
 
-  return { input: toolUse.input, truncated };
+  // Raw REST responses may contain reasoning items before the message.
+  const content = (json.output ?? [])
+    .filter((item: any) => item.type === 'message')
+    .flatMap((item: any) => item.content ?? []);
+  if (content.some((part: any) => part.type === 'refusal')) {
+    throw new ExtractError('OpenAI declined to extract this note');
+  }
+  const outputText = content
+    .filter((part: any) => part.type === 'output_text')
+    .map((part: any) => part.text)
+    .join('');
+  if (!outputText) throw new ExtractError('No structured output from OpenAI');
+
+  try {
+    const input = JSON.parse(outputText);
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      throw new Error('Expected an object');
+    }
+    return { input, truncated: false };
+  } catch {
+    throw new ExtractError('OpenAI returned invalid structured output');
+  }
 }
 
-// Sizes the budget from the input, and if the response still got cut off,
-// retries once with a generous fixed budget. A truncated response is never
-// trusted even if it looks structurally valid — it may be missing content
-// that didn't fit, so on repeated truncation we fail loudly rather than
-// silently persist an incomplete note.
-async function callClaudeToolWithRetry(
-  tool: Record<string, any>,
+// Never persist truncated JSON, even if it happens to parse successfully.
+async function callStructuredOutputWithRetry(
+  definition: ExtractionSchema,
   userMessage: string,
   sizingText: string
-): Promise<any> {
-  const first = await callClaudeTool(computeMaxTokens(sizingText), tool, userMessage);
+): Promise<Record<string, unknown>> {
+  const first = await callStructuredOutput(computeMaxTokens(sizingText), definition, userMessage);
   if (!first.truncated && first.input) return first.input;
 
-  const retry = await callClaudeTool(MAX_MAX_TOKENS, tool, userMessage);
+  const retry = await callStructuredOutput(RETRY_MAX_OUTPUT_TOKENS, definition, userMessage);
   if (!retry.truncated && retry.input) return retry.input;
 
-  throw new ExtractError('Claude output was truncated even after retry');
+  throw new ExtractError('OpenAI output was truncated even after retry');
 }
 
 function assertBlocks(blocks: unknown): asserts blocks is NoteBlock[] {
-  if (!Array.isArray(blocks)) {
-    throw new ExtractError('Claude returned malformed note blocks');
+  if (!Array.isArray(blocks) || blocks.some(block =>
+    !block || !['thought', 'quote'].includes(block.type) ||
+    typeof block.text !== 'string' ||
+    (block.location !== null && typeof block.location !== 'string')
+  )) {
+    throw new ExtractError('OpenAI returned malformed note blocks');
   }
+}
+
+function nullableString(value: unknown): string | null {
+  if (value === null || typeof value === 'string') return value;
+  throw new ExtractError('OpenAI returned malformed book or chapter information');
 }
 
 const BLOCKS_SCHEMA = {
@@ -109,6 +146,7 @@ const BLOCKS_SCHEMA = {
     'When in doubt, use thought.',
   items: {
     type: 'object',
+    additionalProperties: false,
     properties: {
       type: { type: 'string', enum: ['thought', 'quote'] },
       text: { type: 'string', description: 'The content of the block, cleaned up from spoken language but preserving meaning.' },
@@ -129,6 +167,7 @@ export async function extractNoteOnly(transcript: string, bookTitle: string, boo
     description: 'Extract a clean note and optional chapter reference from a reading transcript.',
     input_schema: {
       type: 'object',
+    additionalProperties: false,
       properties: {
         chapter: {
           type: ['string', 'null'],
@@ -140,9 +179,9 @@ export async function extractNoteOnly(transcript: string, bookTitle: string, boo
     },
   };
 
-  const input = await callClaudeToolWithRetry(tool, userMessage, transcript);
+  const input = await callStructuredOutputWithRetry(tool, userMessage, transcript);
   assertBlocks(input.blocks);
-  return { chapter: input.chapter ?? null, blocks: input.blocks };
+  return { chapter: nullableString(input.chapter), blocks: input.blocks };
 }
 
 export async function amendNote(existingBlocks: NoteBlock[], amendTranscript: string, bookTitle: string, bookAuthor: string | null): Promise<NoteBlock[]> {
@@ -160,6 +199,7 @@ export async function amendNote(existingBlocks: NoteBlock[], amendTranscript: st
     description: 'Apply a spoken amendment to an existing reading note and return the complete updated blocks.',
     input_schema: {
       type: 'object',
+    additionalProperties: false,
       properties: {
         blocks: {
           type: 'array',
@@ -173,6 +213,7 @@ export async function amendNote(existingBlocks: NoteBlock[], amendTranscript: st
             'Only use type "quote" if the block was already a quote or the amendment explicitly introduces quoted text.',
           items: {
             type: 'object',
+            additionalProperties: false,
             properties: {
               type: { type: 'string', enum: ['thought', 'quote'] },
               text: { type: 'string' },
@@ -186,7 +227,7 @@ export async function amendNote(existingBlocks: NoteBlock[], amendTranscript: st
     },
   };
 
-  const input = await callClaudeToolWithRetry(tool, userMessage, existingText + '\n' + amendTranscript);
+  const input = await callStructuredOutputWithRetry(tool, userMessage, existingText + '\n' + amendTranscript);
   assertBlocks(input.blocks);
   return input.blocks;
 }
@@ -199,12 +240,14 @@ export async function extractBookInfo(transcript: string): Promise<ExtractedNote
     description: 'Extract structured book information from a reading note transcript.',
     input_schema: {
       type: 'object',
+    additionalProperties: false,
       properties: {
         title: {
           type: ['string', 'null'],
           description:
             'The book title — return it if the speaker states it directly, or if it can be confidently inferred from the author\'s name plus enough description to know which specific book they mean (e.g. "Kahneman\'s book about thinking fast and slow" clearly means Thinking, Fast and Slow). ' +
-            'Return null if the transcript doesn\'t give enough to identify a specific book: no title, and no author with identifying detail. This includes off-topic speech, filler ("thank you", "okay"), and reading commentary that only gives a chapter number or reaction without naming or otherwise identifying the book. ' +
+            'Also infer a well-known book from distinctive plot events, characters, or themes when the combined clues strongly identify it, even if the speaker misremembers a minor detail. Do not invent supporting details. ' +
+            'Return null if the transcript does not give enough to identify a specific book. This includes off-topic speech, filler ("thank you", "okay"), and reading commentary that only gives a chapter number or reaction without naming or otherwise identifying the book. ' +
             'Do not guess a title from an unrelated stray word — a transcript that is just "silence" or "thank you" is not a book called Silence or Thank You. ' +
             'When unsure, prefer null over a guess.',
         },
@@ -222,7 +265,12 @@ export async function extractBookInfo(transcript: string): Promise<ExtractedNote
     },
   };
 
-  const input = await callClaudeToolWithRetry(tool, userMessage, transcript);
+  const input = await callStructuredOutputWithRetry(tool, userMessage, transcript);
   assertBlocks(input.blocks);
-  return input as ExtractedNote;
+  return {
+    title: nullableString(input.title),
+    author: nullableString(input.author),
+    chapter: nullableString(input.chapter),
+    blocks: input.blocks,
+  };
 }
