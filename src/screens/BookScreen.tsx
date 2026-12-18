@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback, useRef, ElementRef } from 'react';
 import {
   View,
-  Text,
   Animated,
+  Text,
   ScrollView,
   TouchableOpacity,
   StyleSheet,
@@ -26,41 +26,19 @@ import { useSetFabConfig } from '../contexts/FabController';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Book'>;
 
-// Scroll distance over which the hero (cover + title) collapses into the
-// compact title that crossfades into the fixed nav row.
+// Header visibility never changes the scroll view or its content geometry.
 const HERO_HEIGHT = 176;
-const COLLAPSE_RANGE = 130;
-
-// Visual height of the nav row at rest — just the chevron/menu. headerRow
-// itself is always COMPACT_HEADER_HEIGHT tall (below) so it never has to
-// resize once the compact cover needs that room, but headerButtonsRow (its
-// only real content at rest) is anchored to its top rather than centered,
-// and heroOverlay's rest position overlaps the row's unused lower portion
-// (see heroOverlay's own comment) — together making it *read* as this
-// shorter height at rest, with no dead space between the buttons and the
-// hero below them.
 const HEADER_REST_HEIGHT = 56;
-
-// The nav row's height is DERIVED from the compact cover's size, not an
-// independently-chosen number — it must always be exactly big enough to
-// fit the cover plus top/bottom padding. Picking these separately (as an
-// earlier version of this file did) lets the row height and cover size
-// silently drift out of sync any time either one changes. Top/bottom are
-// intentionally asymmetric (more room below than above). One constant,
-// always-opaque, full-width row (rather than a resizing row, or a second,
-// disconnected fixed-size overlay) avoids both a seam where scrolled
-// content could show through, and the row visibly resizing at all.
 const COMPACT_COVER_WIDTH = 58;
 const COMPACT_COVER_HEIGHT = 84;
 const COMPACT_HEADER_PADDING_TOP = 3;
 const COMPACT_HEADER_PADDING_BOTTOM = 12;
 const COMPACT_HEADER_HEIGHT =
   COMPACT_COVER_HEIGHT + COMPACT_HEADER_PADDING_TOP + COMPACT_HEADER_PADDING_BOTTOM;
-// How much of headerRow's own (constant) height sits unused at rest, below
-// where the chevron/menu row ends — this is exactly how far heroOverlay's
-// rest position (and heroSpacer's rest height) get pulled up, so that
-// unused space is reclaimed rather than left as a gap.
-const HEADER_UNUSED_REST_SPACE = COMPACT_HEADER_HEIGHT - HEADER_REST_HEIGHT;
+// Finish the crossfade when the hero's bottom reaches the compact header's bottom.
+const COLLAPSE_OFFSET = HEADER_REST_HEIGHT + HERO_HEIGHT - COMPACT_HEADER_HEIGHT;
+const CROSSFADE_START = COLLAPSE_OFFSET - 48;
+const HANDOFF_OFFSET = (CROSSFADE_START + COLLAPSE_OFFSET) / 2;
 
 export default function BookScreen({ navigation, route }: Props) {
   const { bookId, highlightSessionId } = route.params;
@@ -75,65 +53,21 @@ export default function BookScreen({ navigation, route }: Props) {
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   const scrollViewRef = useRef<ElementRef<typeof ScrollView>>(null);
+  const [viewportHeight, setViewportHeight] = useState(0);
   const scrollY = useRef(new Animated.Value(0)).current;
-  // Chevron and compact title crossfade over this range, and hand off
-  // interactivity (below, via isCollapsed) at its midpoint so there's
-  // never a gap or overlap in what's tappable.
-  const CROSSFADE_START = COLLAPSE_RANGE * 0.55;
-  const CROSSFADE_MIDPOINT = (CROSSFADE_START + COLLAPSE_RANGE) / 2;
-  // Drives heroSpacer below — an invisible placeholder that frees up the
-  // hero's layout space (so the list slides up to fill it) without itself
-  // rendering anything, so nothing here ever needs to crop visible content.
-  // Its rest value is HERO_HEIGHT minus HEADER_UNUSED_REST_SPACE, not
-  // HERO_HEIGHT itself — heroOverlay's rest position (below) is pulled up
-  // by that same amount, overlapping headerRow's own unused space instead
-  // of sitting below it, so this doesn't also reserve room for it there —
-  // that would just reopen the same dead space one row lower, between the
-  // hero and the list. Finishes shrinking exactly at CROSSFADE_START, the
-  // same point the compact header content (below) starts fading in — one
-  // clean handoff.
-  const heroHeight = scrollY.interpolate({
-    inputRange: [0, CROSSFADE_START],
-    outputRange: [HERO_HEIGHT - HEADER_UNUSED_REST_SPACE, 0],
-    extrapolate: 'clamp',
-  });
-  // heroOverlay (below) has a higher zIndex than headerRow and the scroll
-  // content, so as it translates up it paints over both rather than being
-  // hidden behind either — the same crossfade-over-whatever's-underneath
-  // relationship headerRow's own chevron/compact-title swap already uses.
-  // That means neither headerRow occluding it nor it overlapping the list
-  // are actual problems, so heroTranslateY and heroOpacity just need to
-  // finish together, 30% faster than heroHeight above shrinks (i.e. over a
-  // shorter scroll distance) per feedback on the pace.
-  const HERO_MOVE_RANGE = CROSSFADE_START / 1.3;
-  // Capped at -HEADER_REST_HEIGHT (heroOverlay's rest top, below) so its top
-  // edge lands flush with this screen's own top edge and never goes past
-  // it — that boundary (unlike headerRow) has nothing covering it, and
-  // heroOverlay has no overflow clipping of its own, so going further would
-  // render into the safe-area inset/status-bar region uncropped.
-  const heroTranslateY = scrollY.interpolate({
-    inputRange: [0, HERO_MOVE_RANGE],
-    outputRange: [0, -HEADER_REST_HEIGHT],
-    extrapolate: 'clamp',
-  });
-  const heroOpacity = scrollY.interpolate({
-    inputRange: [0, HERO_MOVE_RANGE],
-    outputRange: [1, 0],
-    extrapolate: 'clamp',
-  });
-  const compactTitleOpacity = scrollY.interpolate({
-    inputRange: [CROSSFADE_START, COLLAPSE_RANGE],
+  const compactOpacity = scrollY.interpolate({
+    inputRange: [CROSSFADE_START, COLLAPSE_OFFSET],
     outputRange: [0, 1],
     extrapolate: 'clamp',
   });
-  const chevronOpacity = scrollY.interpolate({
-    inputRange: [CROSSFADE_START, COLLAPSE_RANGE],
-    outputRange: [1, 0],
-    extrapolate: 'clamp',
-  });
+  const heroOpacity = Animated.subtract(1, compactOpacity);
+  // No easing or speed multiplier: the overlay follows the native scroll offset.
+  const heroTranslateY = Animated.multiply(scrollY, -1);
 
   function handleScroll(event: { nativeEvent: { contentOffset: { y: number } } }) {
-    setIsCollapsed(event.nativeEvent.contentOffset.y >= CROSSFADE_MIDPOINT);
+    // One comparison owns equality. Visibility never changes layout or offset,
+    // so crossing this boundary cannot trigger another scroll in response.
+    setIsCollapsed(event.nativeEvent.contentOffset.y >= HANDOFF_OFFSET);
   }
 
   function expandHeader() {
@@ -308,13 +242,11 @@ export default function BookScreen({ navigation, route }: Props) {
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
     <View style={styles.content}>
-      {/* Header — one always-opaque, full-width row, fixed at its final
-          (compact-cover-sized) height from the very start. It never grows —
-          only its content crossfades: the chevron/menu row fades out as the
-          compact cover+title fades in, in place. */}
-      <Animated.View style={styles.headerRow}>
+      {/* Absolute header: its visibility never changes scroll geometry. */}
+      <View style={styles.headerRow}>
         <View style={styles.headerButtonsRow}>
-          <Animated.View style={{ opacity: chevronOpacity }} pointerEvents={isCollapsed ? 'none' : 'auto'}>
+          <Animated.View style={{ opacity: heroOpacity }} pointerEvents={isCollapsed ? 'none' : 'auto'}
+            accessibilityElementsHidden={isCollapsed} importantForAccessibility={isCollapsed ? 'no-hide-descendants' : 'auto'}>
             <TouchableOpacity onPress={() => navigation.goBack()} style={styles.navButton} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
               <Text style={styles.backChevron}>‹</Text>
             </TouchableOpacity>
@@ -327,9 +259,10 @@ export default function BookScreen({ navigation, route }: Props) {
         {/* Compact title — invisible (opacity 0, pointerEvents none) until
             scrolled past the collapse point, so it never affects the
             expanded/at-rest look even though its box is always present. */}
-        <Animated.View style={styles.compactTitleTouchable} pointerEvents={isCollapsed ? 'auto' : 'none'}>
-          <TouchableOpacity onPress={expandHeader} activeOpacity={0.7} style={styles.compactTitleTouchableInner}>
-            <Animated.View style={[styles.compactTitle, { opacity: compactTitleOpacity }]}>
+        <View style={styles.compactTitleTouchable} pointerEvents={isCollapsed ? 'auto' : 'none'}
+          accessibilityElementsHidden={!isCollapsed} importantForAccessibility={isCollapsed ? 'auto' : 'no-hide-descendants'}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Expand book header" onPress={expandHeader} activeOpacity={0.7} style={styles.compactTitleTouchableInner}>
+            <Animated.View style={[styles.compactTitle, { opacity: compactOpacity }]}>
               {book?.coverUrl ? (
                 <Image source={{ uri: book.coverUrl }} style={styles.compactCover} resizeMode="cover" />
               ) : (
@@ -341,29 +274,26 @@ export default function BookScreen({ navigation, route }: Props) {
               </View>
             </Animated.View>
           </TouchableOpacity>
-        </Animated.View>
+        </View>
 
-        {/* Full-width bottom border, fading in with the same crossfade as
-            the compact title — gives the collapsed header some physical
-            separation from the scrolling content, invisible at rest. */}
-        <Animated.View style={[styles.headerBottomDivider, { opacity: compactTitleOpacity }]} pointerEvents="none" />
-      </Animated.View>
-
-      {/* Invisible placeholder — frees up the hero's layout space (so the
-          list slides up to fill it) as the list scrolls. Renders nothing;
-          the hero's actual visual content is heroOverlay, below. */}
-      <Animated.View style={{ height: heroHeight }} />
+        {/* The compact header separates the notes from the fixed title. */}
+        <Animated.View style={[styles.headerBottomDivider, { opacity: compactOpacity }]} pointerEvents="none" />
+      </View>
 
       <Animated.ScrollView
         ref={scrollViewRef}
         style={styles.scrollView}
-        contentContainerStyle={styles.scroll}
+        contentContainerStyle={[styles.scroll, { minHeight: viewportHeight + COLLAPSE_OFFSET }]}
+        onLayout={event => setViewportHeight(event.nativeEvent.layout.height)}
         onScroll={Animated.event(
           [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-          { useNativeDriver: false, listener: handleScroll }
+          { useNativeDriver: true, listener: handleScroll }
         )}
+        contentInsetAdjustmentBehavior="never"
         scrollEventThrottle={16}
       >
+        {/* Constant space inside the scroll view; never shrinks at handoff. */}
+        <View style={styles.heroSpacer} />
         <View style={styles.divider} />
 
         {/* Sessions */}
@@ -452,21 +382,13 @@ export default function BookScreen({ navigation, route }: Props) {
         <View style={{ height: 130 }} />
       </Animated.ScrollView>
 
-      {/* Hero's actual visual content — fixed size, no overflow clipping,
-          never itself resized or cropped. Slides up (heroTranslateY) and
-          fades (heroOpacity) together; zIndex above both headerRow and the
-          scroll content means it paints over whatever it moves past —
-          crossfading over it, the same relationship headerRow's own
-          chevron/compact-title swap uses — rather than being hidden behind
-          it. pointerEvents none — it has no interactive elements, and
-          shouldn't block taps on whatever's scrolled underneath it. */}
-      <Animated.View
-        style={[
-          styles.heroOverlay,
-          { opacity: heroOpacity, transform: [{ translateY: heroTranslateY }] },
-        ]}
-        pointerEvents="none"
-      >
+      {/* Above the opaque header, clipped only at the safe-area boundary.
+          This visual copy follows exactly the same offset as the notes. */}
+      <Animated.View style={[styles.heroOverlay, {
+        opacity: heroOpacity,
+        transform: [{ translateY: heroTranslateY }],
+      }]} pointerEvents="none"
+        accessibilityElementsHidden={isCollapsed} importantForAccessibility={isCollapsed ? 'no-hide-descendants' : 'auto'}>
         {book && (
           <View style={styles.bookHeader}>
             {book.coverUrl ? (
@@ -483,7 +405,6 @@ export default function BookScreen({ navigation, route }: Props) {
           </View>
         )}
       </Animated.View>
-
       {/* Menu */}
       {menuOpen && (
         <View style={[StyleSheet.absoluteFillObject, { zIndex: 999 }]}>
@@ -509,36 +430,17 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: PAPER,
   },
-  // position:relative anchor for heroOverlay's absolute positioning — a
-  // direct child of SafeAreaView isn't reliable for this, since SafeAreaView
-  // applies the top safe-area inset in a way absolutely-positioned children
-  // don't consistently inherit, unlike normal-flow siblings like headerRow.
-  // overflow:hidden crops heroOverlay once heroTranslateY carries it above
-  // this box's own top edge — that point is the safe-area inset itself
-  // (status bar/notch), which nothing else here occupies or covers, so
-  // without this the overflowing sliver renders there uncovered.
   content: {
     flex: 1,
     overflow: 'hidden',
   },
-  // Always opaque + full width, fixed at its final (compact-cover-sized)
-  // height from the start — it never grows, so there's no seam or overflow
-  // risk from content not yet fitting; only opacity ever crossfades inside it.
   headerRow: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
     height: COMPACT_HEADER_HEIGHT,
     paddingHorizontal: 16,
-    flexDirection: 'row',
-    // flex-start, not center: headerButtonsRow is this row's only real
-    // content at rest, and anchoring it to the top (rather than centering
-    // it in the full, taller-than-it-needs-to-be height) is what makes the
-    // row read as a plain, slim nav bar at rest instead of an oversized one
-    // with dead space around the buttons — see HEADER_REST_HEIGHT's comment.
-    alignItems: 'flex-start',
-    position: 'relative',
-    // Sibling paint order in RN follows JSX order regardless of position,
-    // and this is declared before the ScrollView — without an explicit
-    // zIndex, scrolled session cards paint on top of (and show through)
-    // this row instead of staying underneath it.
     zIndex: 10,
     backgroundColor: PAPER,
     overflow: 'hidden',
@@ -574,11 +476,8 @@ const styles = StyleSheet.create({
     color: NAVY,
     letterSpacing: 1,
   },
-  // Absolutely positioned (relative to headerRow, which is the
-  // `position: relative` anchor) so the compact title can start flush with
-  // the true left edge once the chevron hides, rather than being boxed in
-  // by the chevron's own layout space. Spans headerRow's full (constant)
-  // height exactly.
+  // Anchored inside the fixed header so it shares no layout space with
+  // the chevron. Its full compact height is reserved even while hidden.
   compactTitleTouchable: {
     position: 'absolute',
     left: 20,
@@ -659,36 +558,22 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: HAIRLINE,
   },
-  // Without an explicit style (flex:1), ScrollView sizes to its own content
-  // instead of filling the remaining space in `content` below headerRow —
-  // leaving a gap, the same background color as everywhere else, that the
-  // list's own scrolling never reaches into.
   scrollView: {
     flex: 1,
   },
   scroll: {
     paddingHorizontal: 20,
-    // No paddingTop: headerRow (COMPACT_HEADER_HEIGHT) owns the entire fixed
-    // header's height itself, so scroll content starts immediately after it.
-    paddingTop: 0,
+    paddingTop: HEADER_REST_HEIGHT,
   },
-  // top is HEADER_REST_HEIGHT, not headerRow's own (taller) height — this
-  // deliberately overlaps headerRow's unused lower portion (see
-  // HEADER_UNUSED_REST_SPACE) rather than sitting flush below all of it, so
-  // that unused space reads as reclaimed instead of as a gap. Safe to
-  // overlap: zIndex above both headerRow (10) and the scroll content means
-  // this paints over them rather than being hidden behind either, and
-  // there's nothing else in headerRow's unused portion to cover. Fixed size
-  // matching HERO_HEIGHT — it never resizes, so bookHeader inside it is
-  // never cropped; heroTranslateY (see JSX usage) is the only thing that
-  // ever moves it.
+  heroSpacer: {
+    height: HERO_HEIGHT,
+  },
   heroOverlay: {
     position: 'absolute',
     top: HEADER_REST_HEIGHT,
-    left: 0,
-    right: 0,
+    left: 20,
+    right: 20,
     height: HERO_HEIGHT,
-    paddingHorizontal: 20,
     zIndex: 20,
   },
   bookHeader: {
