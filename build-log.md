@@ -1,5 +1,34 @@
 # Build Log
 
+## Session 23 — 2026-12-19
+
+### What we did
+- This session ran across December 18–19, local time.
+- Confirmed the AI split: `whisper-1` already handled transcription through OpenAI, while `claude-opus-4-6` handled book identification, note cleanup, and spoken amendments.
+- Chose **OpenAI `gpt-6.1-terra` with `medium` reasoning**. Preserving inference from vague plot descriptions matters; simple field extraction is not the whole workload. Model benchmarks do not establish parity for this specific behavior, so real transcripts remain the useful comparison.
+- Migrated extraction to the Responses API, reusing the existing OpenAI key. Added strict JSON schemas, response/refusal validation, incomplete-output rejection, and a single larger-budget retry for token-limit truncation. Output budgets now account for reasoning plus visible JSON.
+- Made model and effort configurable through `EXPO_PUBLIC_OPENAI_TEXT_MODEL` and `EXPO_PUBLIC_OPENAI_REASONING_EFFORT`, with Terra / medium as defaults. Updated the local `.env`; no credentials were committed. Whisper remains unchanged.
+- Explicitly allowed identification from distinctive plot clues, including minor misremembered details, while retaining null titles for insufficient evidence. Did not introduce an extra book-confirmation flow.
+- Live API checks passed for explicit title/chapter extraction, filler rejection, quote locations, and amendments preserving quotes. The exact phrase “The guy killed the grand mother with an axe” identified *Crime and Punishment*. These were smoke checks, not a quality benchmark.
+- Added 9 extraction contract cases, bringing the extraction suite to 21 passing tests. The original shared workspace passed all 53 tests and TypeScript checking. The isolated migration branch reproduced the same five recording-test failures and four TypeScript errors as its unchanged animation-PR base; those results must not be confused with the shared workspace's additional fixes.
+
+### Book screen animation
+- Merged [PR #32](https://github.com/nhatcuong/syntopico/pull/32), which replaced independently paced hero motion and a shrinking spacer with a constant spacer inside the scroll content and hero translation tied directly to the native scroll offset.
+- The large cover/title now moves at the same pace as the notes. Both header versions crossfade over the same range, removing the gap caused by separate fade timings. The hero renders above the fixed, opaque header background during the handoff and is clipped at the safe-area boundary.
+- Header visibility and touch-target changes no longer alter scroll geometry or trigger scrolling. Touch and accessibility ownership switch at one boundary. Short or empty note lists still have enough scroll range to collapse; tapping the compact header expands it again.
+- Switched scroll animation to the native driver. Two BookScreen regression tests cover repeated/fractional boundary crossings in both directions, unchanged geometry, no unsolicited scrolling, short content, and tap-to-expand.
+- PR #32 records that the user reviewed the transition in the iOS simulator and approved it. Its isolated branch reproduced existing recording-test and TypeScript failures on the unchanged base.
+
+### PRs and repository state
+- Found animation and AI changes sharing the original `codex/android-port` working tree. Isolated the AI migration in a separate worktree on `codex/openai-terra`, stacked on `codex/book-hero-scroll`; opened [PR #33](https://github.com/nhatcuong/syntopico/pull/33).
+- Published every open PR, then merged all five into `main` on request: [#29 — Markdown export](https://github.com/nhatcuong/syntopico/pull/29), [#30 — recording tests and TypeScript fixes](https://github.com/nhatcuong/syntopico/pull/30), [#31 — standalone Android builds and layout](https://github.com/nhatcuong/syntopico/pull/31), [#32 — book hero scrolling](https://github.com/nhatcuong/syntopico/pull/32), and [#33 — OpenAI migration](https://github.com/nhatcuong/syntopico/pull/33).
+- Merged bases before dependents, retargeting #31 and #33 to `main`. Verified all five merged and no open PRs remained at that point. The original working tree was not switched or reset; it still contains uncommitted changes and its BookScreen differs from the committed PR version.
+
+### Decisions / next session
+- Full on-device voice verification of Terra remains pending: record → transcribe → identify → save → reopen → amend. Live API success and simulator UI inspection do not complete that gate.
+- Restart Expo after changing `.env`; public Expo variables are bundled. Distributed builds need an update/rebuild. Before distributing credentials, move API requests and secrets behind a server endpoint.
+- Reconcile the original working tree with merged `main` carefully, preserving unrelated local work. Do not assume the running app is automatically using the newly merged commits.
+
 ## Session 22 — 2026-10-16
 
 ### What we did
