@@ -64,3 +64,11 @@ test('broadens an empty author-filtered search but still checks author', async (
   expect(await lookup('Example Book', 'J. Author')).toMatchObject({ title: doc.title });
   expect((fetch as jest.Mock).mock.calls[1][0]).not.toContain('&author=');
 });
+
+test('does not attach an English edition to a Vietnamese work title', async () => {
+  const title = 'Tư duy nhanh và chậm';
+  (fetch as jest.Mock)
+    .mockResolvedValueOnce(respond({ docs: [{ ...doc, title }] }))
+    .mockResolvedValueOnce(respond({ title: 'Thinking, Fast and Slow', isbn_13: ['9781234567890'], covers: [123] }));
+  expect(await lookup(title)).toMatchObject({ title, isbn: null, coverUrl: null });
+});

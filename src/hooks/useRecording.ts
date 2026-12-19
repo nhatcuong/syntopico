@@ -49,12 +49,17 @@ async function saveAudioFile(tempUri: string): Promise<string> {
 // Caller guarantees extracted.title is non-null.
 async function findOrCreateBook(extracted: ExtractedNote): Promise<number> {
   const existing = getBooksByLastSession();
-  const match = findMatchingBook(extracted.title!, existing);
+  const match = findMatchingBook(extracted.title!, existing, extracted.author);
   if (match) {
     Sentry.addBreadcrumb({ category: 'recording', message: 'book_matched' });
     return match.id;
   }
-  const metadata = await fetchBookMetadata(extracted.title!, extracted.author);
+  const metadata = await fetchBookMetadata(extracted.title!, extracted.author).catch(error => {
+    if (!(error instanceof GoogleBooksError)) throw error;
+    // Metadata is enrichment. A catalog outage must not discard a recognized note.
+    Sentry.captureException(error);
+    return null;
+  });
   Sentry.addBreadcrumb({ category: 'recording', message: 'book_created' });
   return insertBook(metadata, extracted);
 }

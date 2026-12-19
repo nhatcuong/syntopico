@@ -78,7 +78,7 @@ export async function exportBook(bookId: number, format: ExportFormat = 'markdow
   if (!(await Sharing.isAvailableAsync())) {
     throw new Error('Sharing is not available on this device.');
   }
-  const stem = book.title.replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '_') || 'book';
+  const stem = book.title.normalize('NFC').replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s+/g, '_') || 'book';
   const filename = format === 'markdown' ? `${stem}_notes.md` : `${stem}_backup.json`;
   if (!FileSystem.cacheDirectory) throw new Error('Export storage is unavailable.');
   const uri = FileSystem.cacheDirectory + filename;
@@ -113,7 +113,7 @@ export async function importBook(): Promise<ImportResult> {
 
   // Check if a matching book already exists
   const existingBooks = getBooksByLastSession();
-  const match = findMatchingBook(backup.book.title, existingBooks);
+  const match = findMatchingBook(backup.book.title, existingBooks, backup.book.author);
 
   let bookId: number;
   let status: 'merged' | 'created';

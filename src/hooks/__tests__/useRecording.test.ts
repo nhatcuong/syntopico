@@ -248,3 +248,18 @@ describe('useRecording — speech guards', () => {
     expect(Alert.alert).toHaveBeenCalledWith("Didn't catch anything", 'No speech was detected in that recording.');
   });
 });
+
+
+test('saves a Vietnamese transcript and structured note when catalogs are unavailable', async () => {
+  const { fetchBookMetadata, GoogleBooksError } = require('../../services/googleBooks');
+  const transcript = 'Mình đang đọc Tuổi thơ dữ dội. Ý này khá useful.';
+  const extracted = { title: 'Tuổi thơ dữ dội', author: 'Phùng Quán', chapter: null,
+    blocks: [{ type: 'thought', text: 'Ý này khá useful.', location: null }] };
+  (transcribeAudio as jest.Mock).mockResolvedValueOnce(transcript);
+  (extractBookInfo as jest.Mock).mockResolvedValueOnce(extracted);
+  fetchBookMetadata.mockRejectedValueOnce(new GoogleBooksError('offline'));
+  const { onComplete } = await capture();
+  expect(insertBook).toHaveBeenCalledWith(null, extracted);
+  expect(insertReadingSession).toHaveBeenCalledWith(99, extracted, transcript);
+  expect(onComplete).toHaveBeenCalledWith({ bookId: 99, sessionId: 42 });
+});

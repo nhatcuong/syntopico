@@ -1,3 +1,4 @@
+import { bookTextSimilarity as similarity } from './bookText';
 import type { BookMetadata } from './googleBooks';
 
 // Open Library allows one request/second for unidentified clients. Serialize
@@ -21,18 +22,6 @@ async function request(path: string): Promise<any> {
   });
   requests = pending.catch(() => undefined);
   return pending;
-}
-
-function words(value: string): string[] {
-  return value.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ')
-    .split(/\s+/).filter(word => word && !['a', 'an', 'the'].includes(word));
-}
-
-function similarity(a: string, b: string): number {
-  const left = new Set(words(a));
-  const right = new Set(words(b));
-  if (!left.size || !right.size) return 0;
-  return [...left].filter(word => right.has(word)).length / Math.max(left.size, right.size);
 }
 
 function description(value: unknown): string | null {
@@ -82,7 +71,11 @@ export async function fetchOpenLibraryMetadata(
   if (typeof editionKey === 'string' && /^\/books\/OL\d+M$/.test(editionKey)) {
     try {
       const edition = await request(`${editionKey}.json`);
+      // Search returns works, whose first edition can be a different translation.
+      if (!isbn && edition.title && similarity(title, edition.title) < 0.7) return metadata;
       metadata.title = edition.title ?? metadata.title;
+      const language = edition.languages?.[0]?.key?.split('/').pop();
+      if (language) metadata.language = ({ vie: 'vi', eng: 'en' } as Record<string, string>)[language] ?? language;
       metadata.isbn = edition.isbn_13?.[0] ?? edition.isbn_10?.[0] ?? null;
       metadata.pageCount = edition.number_of_pages > 0 ? edition.number_of_pages : null;
       metadata.description = description(edition.description);

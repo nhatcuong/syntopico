@@ -8,7 +8,8 @@
       "developmentClient": true,
       "distribution": "internal",
       "env": {
-        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true",
+        "APP_VARIANT": "development"
       },
       "android": {
         "env": {
@@ -33,8 +34,13 @@
     "production": {
       "autoIncrement": true,
       "env": {
-        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
-      }
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true",
+        "APP_VARIANT": "production",
+        "EXPO_PUBLIC_OPENAI_TRANSCRIPTION_MODEL": "gpt-transcribe",
+        "EXPO_PUBLIC_OPENAI_TEXT_MODEL": "gpt-6.1-terra",
+        "EXPO_PUBLIC_OPENAI_REASONING_EFFORT": "medium"
+      },
+      "environment": "production"
     }
   },
   "submit": {

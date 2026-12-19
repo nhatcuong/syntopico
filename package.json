@@ -1,6 +1,6 @@
 {
   "name": "syntopico",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "main": "index.ts",
   "scripts": {
     "start": "node node_modules/expo/bin/cli start",
@@ -9,7 +9,8 @@
     "web": "node node_modules/expo/bin/cli start --web",
     "test": "jest",
     "seed": "python3 scripts/seed_dev_db.py",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:live:bilingual": "node scripts/eval-bilingual.cjs"
   },
   "jest": {
     "preset": "jest-expo",

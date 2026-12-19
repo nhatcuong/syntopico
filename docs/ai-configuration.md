@@ -1,11 +1,12 @@
 # AI configuration
 
-Voice transcription uses OpenAI `whisper-1`. Book identification, note extraction,
+Voice transcription uses OpenAI `gpt-transcribe` with automatic English/Vietnamese recognition. Book identification, note extraction,
 and spoken amendments use OpenAI Responses with strict JSON schemas.
 
 Configure the text model in the local `.env` file:
 
 ```dotenv
+EXPO_PUBLIC_OPENAI_TRANSCRIPTION_MODEL=gpt-transcribe
 EXPO_PUBLIC_OPENAI_TEXT_MODEL=gpt-6.1-terra
 EXPO_PUBLIC_OPENAI_REASONING_EFFORT=medium
 ```
@@ -42,3 +43,11 @@ the existing fallback when no book can be identified.
 
 Before distribution, move API credentials and requests to a server endpoint;
 `EXPO_PUBLIC_*` values are included in the app bundle.
+
+## Bilingual capture in v1.1
+
+Main language is identified automatically for each recording and amendment. Titles,
+quotes and mixed-language words retain their original language. Vietnamese quote
+markers are supported. See [bilingual testing](bilingual-testing.md). The owner
+confirmed Vietnamese capture and book identification functional on a physical iPhone.
+The broader quote/amendment acceptance matrix remains documented there.
