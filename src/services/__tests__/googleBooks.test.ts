@@ -75,3 +75,28 @@ test('both providers failing retains a recognized error', async () => {
   fallback.mockRejectedValue(new Error('offline'));
   await expect(fetchBookMetadata('Example Book', null)).rejects.toBeInstanceOf(GoogleBooksError);
 });
+
+test('Vietnamese title prefers a cover over ISBN without blending editions', async () => {
+  const covered = { ...complete, title: 'Tư duy nhanh và chậm', author: 'Daniel Kahneman', isbn: null as any };
+  const identified = { ...covered, coverUrl: null as any, isbn: '9786047793273' };
+  (fetch as jest.Mock).mockResolvedValue(response([volume(identified), volume(covered)]));
+  fallback.mockResolvedValue({ ...identified, googleBooksId: null });
+  expect(await fetchBookMetadata(covered.title, covered.author)).toEqual(covered);
+});
+test('cover/popularity cannot make a different book a match', async () => {
+  const unrelated = { ...complete, title: 'Một cuốn sách khác' };
+  (fetch as jest.Mock).mockResolvedValue(response([volume(unrelated)]));
+  expect(await fetchBookMetadata('Tuổi thơ dữ dội', 'Phùng Quán')).toBeNull();
+});
+test('Vietnamese author order is accepted but conflicting authors are rejected', async () => {
+  const correct = { ...complete, title: 'Tuổi thơ dữ dội', author: 'Quán Phùng' };
+  const wrong = { ...correct, author: 'Nguyễn Vinh Sơn' };
+  (fetch as jest.Mock).mockResolvedValue(response([volume(wrong), volume(correct)]));
+  expect((await fetchBookMetadata(correct.title, 'Phùng Quán'))?.author).toBe('Quán Phùng');
+});
+test('fallback does not replace a Vietnamese record with an English translation', async () => {
+  const covered = { ...complete, title: 'Tư duy nhanh và chậm', isbn: null as any };
+  (fetch as jest.Mock).mockResolvedValue(response([volume(covered)]));
+  fallback.mockResolvedValue({ ...complete, title: 'Thinking, Fast and Slow', language: 'en' });
+  expect((await fetchBookMetadata(covered.title, covered.author))?.title).toBe(covered.title);
+});

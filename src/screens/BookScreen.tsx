@@ -184,7 +184,7 @@ export default function BookScreen({ navigation, route }: Props) {
         return;
       }
       const existing = getBooksByLastSession();
-      const match = findMatchingBook(extracted.title, existing);
+      const match = findMatchingBook(extracted.title, existing, extracted.author);
       let newBookId: number;
       if (match) {
         newBookId = match.id;

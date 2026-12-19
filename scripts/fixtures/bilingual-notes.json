@@ -1,0 +1,71 @@
+[
+  {
+    "id": "vi-english-book-english-quote",
+    "transcript": "Hôm nay mình đọc chương 3 của Thinking, Fast and Slow của Daniel Kahneman. Mình thấy phần này khá relevant với công việc. Trích dẫn: A small change can improve my workflow. Hết trích dẫn. Trang 42. Mình muốn thử áp dụng vào ngày mai.",
+    "title": "Thinking, Fast and Slow",
+    "author": "Daniel Kahneman",
+    "chapterContains": "3",
+    "quote": "A small change can improve my workflow.",
+    "locationContains": "42",
+    "thoughtContains": ["relevant", "mình"],
+    "bookLanguage": "en"
+  },
+  {
+    "id": "vi-translated-book-vietnamese-quote",
+    "transcript": "Mình đọc chương 2 của Tư duy nhanh và chậm của Daniel Kahneman. Trích dẫn: Mình muốn hiểu rõ hơn trước khi kết luận. Hết trích dẫn. Trang 25. Ý này rất hữu ích khi review quyết định của nhóm.",
+    "title": "Tư duy nhanh và chậm",
+    "author": "Daniel Kahneman",
+    "chapterContains": "2",
+    "quote": "Mình muốn hiểu rõ hơn trước khi kết luận.",
+    "locationContains": "25",
+    "thoughtContains": ["review"],
+    "bookLanguage": "vi"
+  },
+  {
+    "id": "vi-native-book-author-order",
+    "transcript": "Hôm nay mình đọc chương 5 của Tuổi thơ dữ dội của Phùng Quán. Mình rất xúc động về tình bạn của các nhân vật, nhưng cần đọc thêm để hiểu rõ hơn.",
+    "title": "Tuổi thơ dữ dội",
+    "author": "Phùng Quán",
+    "chapterContains": "5",
+    "thoughtContains": ["tình bạn"],
+    "bookLanguage": "vi"
+  },
+  {
+    "id": "english-regression",
+    "transcript": "I read chapter 3 of Thinking, Fast and Slow by Daniel Kahneman. Quote: A small change can improve my workflow. End quote. Page 42. I want to try this at work tomorrow.",
+    "title": "Thinking, Fast and Slow",
+    "author": "Daniel Kahneman",
+    "chapterContains": "3",
+    "quote": "A small change can improve my workflow.",
+    "locationContains": "42",
+    "thoughtContains": ["work"],
+    "bookLanguage": "en"
+  },
+  {
+    "id": "english-thought-vietnamese-quote-mixed-markers",
+    "transcript": "I read chapter 1 of Tuổi thơ dữ dội. Quote: Mình muốn hiểu rõ hơn trước khi kết luận. Hết trích dẫn. Page 12. I found this moving.",
+    "title": "Tuổi thơ dữ dội",
+    "author": null,
+    "chapterContains": "1",
+    "quote": "Mình muốn hiểu rõ hơn trước khi kết luận.",
+    "locationContains": "12",
+    "thoughtContains": ["moving"],
+    "bookLanguage": "vi"
+  },
+  {
+    "id": "vi-short-no-identifiable-book",
+    "transcript": "Mình vừa đọc xong chương 3. Khá thú vị, nhưng mình chưa chắc có áp dụng được không.",
+    "title": null,
+    "author": null,
+    "chapterContains": "3",
+    "thoughtContains": ["áp dụng"]
+  },
+  {
+    "id": "vi-paraphrase-is-not-quote",
+    "transcript": "Mình đang đọc Tư duy nhanh và chậm. Theo mình hiểu thì tác giả cho rằng trực giác có thể sai. Đây là cách mình diễn giải, không phải nguyên văn.",
+    "title": "Tư duy nhanh và chậm",
+    "author": null,
+    "thoughtContains": ["trực giác"],
+    "bookLanguage": "vi"
+  }
+]

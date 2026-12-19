@@ -4,7 +4,7 @@ export default {
   expo: {
     name: IS_DEV ? 'Syntopico (Dev)' : 'Syntopico',
     slug: 'bookbuddy',
-    version: '1.0.0',
+    version: '1.1.0',
     orientation: 'portrait',
     icon: './assets/icon.png',
     userInterfaceStyle: 'light',
@@ -41,6 +41,7 @@ export default {
       'expo-asset',
       'expo-font',
       './plugins/withAndroidIconInsets',
+      ['./plugins/withIosDevSourceBuild', { enabled: IS_DEV }],
     ],
     experiments: {
       newArchEnabled: true,

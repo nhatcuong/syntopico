@@ -1,3 +1,4 @@
+import { bookTextSimilarity } from './bookText';
 import { fetchOpenLibraryMetadata } from './openLibrary';
 
 export type BookMetadata = {
@@ -8,6 +9,7 @@ export type BookMetadata = {
   isbn: string | null;
   description: string | null;
   pageCount: number | null;
+  language?: string | null;
 };
 
 export class GoogleBooksError extends Error {
@@ -35,24 +37,6 @@ async function fetchWithRetry(url: string, retries = 3): Promise<Response> {
   return res;
 }
 
-function normalizeTitle(s: string): string {
-  return s
-    .toLowerCase()
-    .replace(/[^\w\s]/g, ' ')
-    .replace(/\b(a|an|the)\b/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function titleSimilarity(a: string, b: string): number {
-  const wa = new Set(normalizeTitle(a).split(' ').filter(Boolean));
-  const wb = new Set(normalizeTitle(b).split(' ').filter(Boolean));
-  if (wa.size === 0 || wb.size === 0) return 0;
-  let common = 0;
-  for (const w of wa) if (wb.has(w)) common++;
-  return common / Math.max(wa.size, wb.size);
-}
-
 function parseItem(item: any, fallbackTitle: string): BookMetadata {
   const info = item.volumeInfo;
   const isbn =
@@ -68,7 +52,8 @@ function parseItem(item: any, fallbackTitle: string): BookMetadata {
     coverUrl: rawCover ? rawCover.replace('http://', 'https://') : null,
     isbn,
     description: info.description ?? null,
-    pageCount: info.pageCount ?? null,
+    pageCount: info.pageCount > 0 ? info.pageCount : null,
+    ...(info.language ? { language: info.language } : {}),
   };
 }
 
@@ -80,21 +65,23 @@ async function queryBooks(query: string, key: string): Promise<any[]> {
   return json.items ?? [];
 }
 
-// Score an item for selection. Title similarity is primary; editions with a
-// proper thumbnail and more ratings are preferred as tiebreakers — popular
-// canonical editions tend to have better cover art than old/obscure ones.
-function itemScore(item: any, queryTitle: string): number {
-  const info = item.volumeInfo ?? {};
-  const title = titleSimilarity(queryTitle, info.title ?? '');
-  const hasThumbnail = info.imageLinks?.thumbnail ? 0.15 : 0;
-  const popularity = Math.min((info.ratingsCount ?? 0) / 500, 0.1);
-  return title + hasThumbnail + popularity;
+function credibleItems(items: any[], title: string, author: string | null): any[] {
+  return items.filter(item => {
+    const info = item.volumeInfo ?? {};
+    return bookTextSimilarity(title, info.title ?? '') >= 0.7 &&
+      (!author || !info.authors?.length || info.authors.some((name: string) => bookTextSimilarity(author, name) >= 0.5));
+  });
 }
 
 function pickBest(items: any[], queryTitle: string): any {
-  return items.reduce((best, item) =>
-    itemScore(item, queryTitle) > itemScore(best, queryTitle) ? item : best
-  , items[0]);
+  return [...items].sort((a, b) => {
+    const left = a.volumeInfo;
+    const right = b.volumeInfo;
+    return bookTextSimilarity(queryTitle, right.title) - bookTextSimilarity(queryTitle, left.title) ||
+      Number(Boolean(right.imageLinks?.thumbnail || right.imageLinks?.smallThumbnail)) -
+        Number(Boolean(left.imageLinks?.thumbnail || left.imageLinks?.smallThumbnail)) ||
+      (right.ratingsCount ?? 0) - (left.ratingsCount ?? 0);
+  })[0];
 }
 
 async function fetchGoogleBookMetadata(
@@ -110,7 +97,7 @@ async function fetchGoogleBookMetadata(
 
   let items: any[] = [];
   for (const q of queries) {
-    items = await queryBooks(q, key);
+    items = credibleItems(await queryBooks(q, key), title, author);
     if (items.length > 0) break;
   }
 
@@ -142,6 +129,9 @@ export async function fetchBookMetadata(
       return google;
     }
     if (!google) return fallback;
+    // A translated work or differently named edition is not an enrichment of this edition.
+    if (bookTextSimilarity(google.title, fallback.title) < 0.7 ||
+      (google.language && fallback.language && google.language !== fallback.language)) return google;
     // Only merge edition-specific fields when the ISBN agrees. Otherwise choose
     // one whole record, keeping cover, ISBN and page count from the same edition.
     if (google.isbn && google.isbn === fallback.isbn) {
@@ -153,6 +143,8 @@ export async function fetchBookMetadata(
         pageCount: google.pageCount && google.pageCount > 0 ? google.pageCount : fallback.pageCount,
       };
     }
+    // Cover wins over ISBN/completeness, without borrowing fields across editions.
+    if (Boolean(google.coverUrl) !== Boolean(fallback.coverUrl)) return google.coverUrl ? google : fallback;
     const completeness = (book: BookMetadata) =>
       [book.author, book.coverUrl, book.isbn, book.description, book.pageCount && book.pageCount > 0]
         .filter(Boolean).length;
