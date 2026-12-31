@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -26,6 +25,9 @@ Sentry.init({
   enabled: process.env.APP_VARIANT !== 'development',
 });
 
+// Run additive migrations before any child screen can query the library.
+initDatabase();
+
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export default function App() {
@@ -38,10 +40,6 @@ export default function App() {
     Newsreader_600SemiBold_Italic,
     Bellefair_400Regular,
   });
-
-  useEffect(() => {
-    initDatabase();
-  }, []);
 
   if (!fontsLoaded) return null;
 

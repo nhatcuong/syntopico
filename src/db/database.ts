@@ -1,5 +1,5 @@
 import * as SQLite from 'expo-sqlite';
-import { BookMetadata } from '../services/googleBooks';
+import type { BookMetadata, DiscoveryMetadata } from '../services/bookProvider';
 import { ExtractedNote } from '../services/extract';
 import { NoteBlock } from '../types/note';
 
@@ -29,13 +29,18 @@ export function initDatabase() {
       FOREIGN KEY (book_id) REFERENCES books(id)
     );
   `);
+  // Additive and idempotent: existing IDs, notes and legacy fields stay intact.
+  const columns = db.getAllSync<{ name: string }>('PRAGMA table_info(books)');
+  if (!columns.some(column => column.name === 'discovery_metadata')) {
+    db.execSync('ALTER TABLE books ADD COLUMN discovery_metadata TEXT');
+  }
 }
 
 // Always inserts a new book row. Matching against existing books is handled separately.
 export function insertBook(metadata: BookMetadata | null, extracted: ExtractedNote): number {
   const result = db.runSync(
-    `INSERT INTO books (title, author, isbn, google_books_id, cover_url, description, page_count)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO books (title, author, isbn, google_books_id, cover_url, description, page_count, discovery_metadata)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     metadata?.title ?? extracted.title ?? 'Unknown',
     metadata?.author ?? extracted.author ?? null,
     metadata?.isbn ?? null,
@@ -43,6 +48,7 @@ export function insertBook(metadata: BookMetadata | null, extracted: ExtractedNo
     metadata?.coverUrl ?? null,
     metadata?.description ?? null,
     metadata?.pageCount ?? null,
+    metadata ? JSON.stringify(discoveryFields(metadata)) : null,
   );
   return result.lastInsertRowId;
 }
@@ -72,6 +78,7 @@ export type BookRow = {
   googleBooksId: string | null;
   description: string | null;
   pageCount: number | null;
+  discoveryMetadata?: DiscoveryMetadata | null;
   createdAt: string;
   lastSessionAt: string | null;
 };
@@ -86,11 +93,12 @@ export type SessionRow = {
 };
 
 export function getBooksByLastSession(): BookRow[] {
-  return db.getAllSync<BookRow>(`
+  return db.getAllSync<BookRow & { discoveryMetadataJson: string | null }>(`
     SELECT b.id, b.title, b.author,
            b.cover_url        AS coverUrl,
            b.isbn,
            b.google_books_id  AS googleBooksId,
+           b.discovery_metadata AS discoveryMetadataJson,
            b.description,
            b.page_count       AS pageCount,
            b.created_at       AS createdAt,
@@ -99,22 +107,24 @@ export function getBooksByLastSession(): BookRow[] {
     LEFT JOIN reading_sessions rs ON rs.book_id = b.id
     GROUP BY b.id
     ORDER BY lastSessionAt DESC, b.created_at DESC
-  `);
+  `).map(withDiscoveryMetadata);
 }
 
 export function getBookById(id: number): BookRow | null {
-  return db.getFirstSync<BookRow>(
+  const row = db.getFirstSync<BookRow & { discoveryMetadataJson: string | null }>(
     `SELECT id, title, author,
             cover_url       AS coverUrl,
             isbn,
             google_books_id AS googleBooksId,
+            discovery_metadata AS discoveryMetadataJson,
             description,
             page_count      AS pageCount,
             created_at      AS createdAt,
             NULL            AS lastSessionAt
      FROM books WHERE id = ?`,
     id
-  ) ?? null;
+  );
+  return row ? withDiscoveryMetadata(row) : null;
 }
 
 export function insertReadingSessionRaw(
@@ -177,3 +187,27 @@ export function getSessionsByBookId(bookId: number): SessionRow[] {
 }
 
 export default db;
+
+// Optional provenance is stored separately from legacy columns and canonical IDs.
+function discoveryFields(metadata: DiscoveryMetadata): DiscoveryMetadata {
+  const { authors, language, publisher, externalId, metadataSource, coverSource } = metadata;
+  return { authors, language, publisher, externalId, metadataSource, coverSource };
+}
+function withDiscoveryMetadata(row: BookRow & { discoveryMetadataJson: string | null }): BookRow {
+  const { discoveryMetadataJson, ...book } = row;
+  let discoveryMetadata: DiscoveryMetadata | null = null;
+  try {
+    const parsed = JSON.parse(discoveryMetadataJson ?? 'null');
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) discoveryMetadata = parsed;
+  } catch { /* Older/corrupt optional metadata must not hide books or notes. */ }
+  return { ...book, discoveryMetadata };
+}
+
+/** Update only a verified edition's cover; retain book ID and every reading note. */
+export function updateBookCover(bookId: number, metadata: BookMetadata): void {
+  const existing = getBookById(bookId);
+  if (!existing || !metadata.coverUrl || !existing.isbn || existing.isbn !== metadata.isbn ||
+    (existing.discoveryMetadata?.language && metadata.language && existing.discoveryMetadata.language !== metadata.language)) return;
+  db.runSync('UPDATE books SET cover_url = ?, discovery_metadata = ? WHERE id = ?',
+    metadata.coverUrl, JSON.stringify({ ...existing.discoveryMetadata, coverSource: metadata.coverSource }), bookId);
+}

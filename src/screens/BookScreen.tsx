@@ -1,3 +1,4 @@
+import BookCover from '../components/BookCover';
 import { useState, useEffect, useCallback, useRef, ElementRef } from 'react';
 import {
   View,
@@ -6,7 +7,6 @@ import {
   ScrollView,
   TouchableOpacity,
   StyleSheet,
-  Image,
   Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -271,11 +271,7 @@ export default function BookScreen({ navigation, route }: Props) {
           accessibilityElementsHidden={!isCollapsed} importantForAccessibility={isCollapsed ? 'auto' : 'no-hide-descendants'}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Expand book header" onPress={expandHeader} activeOpacity={0.7} style={styles.compactTitleTouchableInner}>
             <Animated.View style={[styles.compactTitle, { opacity: compactOpacity }]}>
-              {book?.coverUrl ? (
-                <Image source={{ uri: book.coverUrl }} style={styles.compactCover} resizeMode="cover" />
-              ) : (
-                <View style={styles.compactCoverPlaceholder} />
-              )}
+              <BookCover uri={book?.coverUrl} style={styles.compactCover} placeholderStyle={styles.compactCoverPlaceholder} />
               <View style={styles.compactTextBlock}>
                 <Text style={styles.compactTitleText} numberOfLines={1}>{book?.title}</Text>
                 {book?.author && <Text style={styles.compactAuthorText} numberOfLines={1}>{book.author}</Text>}
@@ -399,11 +395,7 @@ export default function BookScreen({ navigation, route }: Props) {
         accessibilityElementsHidden={isCollapsed} importantForAccessibility={isCollapsed ? 'no-hide-descendants' : 'auto'}>
         {book && (
           <View style={styles.bookHeader}>
-            {book.coverUrl ? (
-              <Image source={{ uri: book.coverUrl }} style={styles.cover} resizeMode="cover" />
-            ) : (
-              <View style={styles.coverPlaceholder} />
-            )}
+            <BookCover uri={book.coverUrl} style={styles.cover} placeholderStyle={styles.coverPlaceholder} />
             <View style={styles.bookMeta}>
               <Text style={styles.bookTitle}>{book.title}</Text>
               {book.author && <Text style={styles.bookAuthor}>by {book.author}</Text>}

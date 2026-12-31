@@ -1,3 +1,4 @@
+import BookCover from '../components/BookCover';
 import { useState, useEffect, useCallback } from 'react';
 import {
   View,
@@ -36,7 +37,7 @@ const COVER_CONTAINER_HEIGHT = COVER_CONTAINER_WIDTH * 1.5;
 export default function HomeScreen({ navigation }: Props) {
   const [books, setBooks] = useState<BookRow[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [coverSizes, setCoverSizes] = useState<Record<number, { width: number; height: number }>>({});
+  const [coverSizes, setCoverSizes] = useState<Record<string, { width: number; height: number }>>({});
 
   function loadBooks() {
     setBooks(getBooksByLastSession());
@@ -45,14 +46,16 @@ export default function HomeScreen({ navigation }: Props) {
   useFocusEffect(useCallback(() => { loadBooks(); }, []));
 
   useEffect(() => {
+    let active = true;
     books.forEach(book => {
-      if (!book.coverUrl || coverSizes[book.id]) return;
+      if (!book.coverUrl || coverSizes[book.coverUrl]) return;
       Image.getSize(
         book.coverUrl,
-        (width, height) => setCoverSizes(prev => ({ ...prev, [book.id]: { width, height } })),
+        (width, height) => { if (active) setCoverSizes(prev => ({ ...prev, [book.coverUrl!]: { width, height } })); },
         () => {}
       );
     });
+    return () => { active = false; };
     // Deliberately depends on `books` only, not `coverSizes` — books already
     // changes on every screen focus (loadBooks), which is enough to pick up
     // anything newly missing. Depending on coverSizes too would re-run this
@@ -134,7 +137,7 @@ export default function HomeScreen({ navigation }: Props) {
           keyExtractor={b => b.id.toString()}
           contentContainerStyle={styles.list}
           renderItem={({ item, index }) => {
-            const natural = item.coverUrl ? coverSizes[item.id] : null;
+            const natural = item.coverUrl ? coverSizes[item.coverUrl] : null;
             const coverDisplaySize = natural
               ? {
                   width: natural.width * Math.min(COVER_CONTAINER_WIDTH / natural.width, COVER_CONTAINER_HEIGHT / natural.height),
@@ -149,11 +152,7 @@ export default function HomeScreen({ navigation }: Props) {
                 activeOpacity={0.75}
               >
                 <View style={styles.coverContainer}>
-                  {item.coverUrl ? (
-                    <Image source={{ uri: item.coverUrl }} style={coverDisplaySize} resizeMode="contain" />
-                  ) : (
-                    <View style={styles.coverPlaceholder} />
-                  )}
+                  <BookCover uri={item.coverUrl} style={coverDisplaySize} placeholderStyle={styles.coverPlaceholder} />
                 </View>
                 <View style={styles.bookInfo}>
                   <Text style={styles.bookTitle} numberOfLines={2}>{item.title}</Text>

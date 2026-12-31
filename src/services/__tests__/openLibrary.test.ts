@@ -23,6 +23,8 @@ test('retrieves matching edition and work description', async () => {
     .mockResolvedValueOnce(respond({ title: doc.title, isbn_13: ['9781234567890'], number_of_pages: 200, covers: [-1, 123] }))
     .mockResolvedValueOnce(respond({ description: { value: 'Work description' } }));
   expect(await lookup()).toEqual({
+    metadataSource: 'open-library', externalId: '/books/OL456M', authors: ['Jane Author'],
+    coverSource: 'open-library', publisher: null,
     googleBooksId: null, title: doc.title, author: 'Jane Author', isbn: '9781234567890',
     pageCount: 200, coverUrl: 'https://covers.openlibrary.org/b/id/123-L.jpg?default=false', description: 'Work description',
   });

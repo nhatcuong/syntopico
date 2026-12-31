@@ -10,7 +10,8 @@
     "test": "jest",
     "seed": "python3 scripts/seed_dev_db.py",
     "typecheck": "tsc --noEmit",
-    "test:live:bilingual": "node scripts/eval-bilingual.cjs"
+    "test:live:bilingual": "node scripts/eval-bilingual.cjs",
+    "test:live:discovery": "node scripts/eval-book-discovery.cjs"
   },
   "jest": {
     "preset": "jest-expo",

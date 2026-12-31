@@ -4,6 +4,8 @@ import { fetchOpenLibraryMetadata } from '../openLibrary';
 jest.mock('../openLibrary', () => ({ fetchOpenLibraryMetadata: jest.fn() }));
 const fallback = fetchOpenLibraryMetadata as jest.Mock;
 const complete = {
+  externalId: 'google-id', metadataSource: 'google-books', coverSource: 'google-books',
+  authors: ['Jane Author'], publisher: null,
   googleBooksId: 'google-id', title: 'Example Book', author: 'Jane Author',
   isbn: '9781234567890', coverUrl: 'https://cover', description: 'Description', pageCount: 200,
 };
@@ -53,7 +55,7 @@ test('same ISBN fills missing fields without losing Google identity', async () =
   // Google uses null for absent fields.
   (fetch as jest.Mock).mockResolvedValue(response([{ ...volume(), volumeInfo: { ...volume().volumeInfo, description: undefined } }]));
   expect(await fetchBookMetadata('Example Book', 'Jane Author')).toEqual(complete);
-  expect(fallback).toHaveBeenCalledWith('Example Book', 'Jane Author', complete.isbn);
+  expect(fallback).toHaveBeenCalledWith('Example Book', 'Jane Author', complete.isbn, undefined);
 });
 test('different editions are not blended', async () => {
   (fetch as jest.Mock).mockResolvedValue(response([{ id: 'google-id', volumeInfo: { title: complete.title, authors: [complete.author] } }]));
@@ -81,7 +83,7 @@ test('Vietnamese title prefers a cover over ISBN without blending editions', asy
   const identified = { ...covered, coverUrl: null as any, isbn: '9786047793273' };
   (fetch as jest.Mock).mockResolvedValue(response([volume(identified), volume(covered)]));
   fallback.mockResolvedValue({ ...identified, googleBooksId: null });
-  expect(await fetchBookMetadata(covered.title, covered.author)).toEqual(covered);
+  expect(await fetchBookMetadata(covered.title, covered.author)).toMatchObject({ ...covered, authors: [covered.author] });
 });
 test('cover/popularity cannot make a different book a match', async () => {
   const unrelated = { ...complete, title: 'Một cuốn sách khác' };
@@ -99,4 +101,25 @@ test('fallback does not replace a Vietnamese record with an English translation'
   (fetch as jest.Mock).mockResolvedValue(response([volume(covered)]));
   fallback.mockResolvedValue({ ...complete, title: 'Thinking, Fast and Slow', language: 'en' });
   expect((await fetchBookMetadata(covered.title, covered.author))?.title).toBe(covered.title);
+});
+
+test('explicit edition language constrains Google retrieval and rejects a conflicting edition', async () => {
+  const vi = { ...volume(), volumeInfo: { ...volume().volumeInfo, language: 'vi' } };
+  const en = { ...volume(), id: 'en-id', volumeInfo: { ...volume().volumeInfo, language: 'en' } };
+  (fetch as jest.Mock).mockResolvedValue(response([en, vi]));
+  expect(await fetchBookMetadata('Example Book', null, { language: 'vi' })).toMatchObject({ googleBooksId: 'google-id', language: 'vi' });
+  expect((fetch as jest.Mock).mock.calls[0][0]).toContain('langRestrict=vi');
+});
+
+test('explicit language does not accept a conflicting Open Library edition', async () => {
+  (fetch as jest.Mock).mockResolvedValue(response());
+  fallback.mockResolvedValue({ ...complete, language: 'en' });
+  expect(await fetchBookMetadata('Example Book', null, { language: 'vi' })).toBeNull();
+});
+
+test('Google cancellation does not start Open Library or return a late response', async () => {
+  const controller = new AbortController();
+  (fetch as jest.Mock).mockImplementation(async () => { controller.abort(); return response([volume()]); });
+  await expect(fetchBookMetadata('Example Book', null, { signal: controller.signal })).rejects.toMatchObject({ name: 'AbortError' });
+  expect(fallback).not.toHaveBeenCalled();
 });

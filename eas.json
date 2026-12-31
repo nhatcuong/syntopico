@@ -41,12 +41,28 @@
         "EXPO_PUBLIC_OPENAI_REASONING_EFFORT": "medium"
       },
       "environment": "production"
+    },
+    "testflight-internal": {
+      "extends": "production",
+      "environment": "production",
+      "distribution": "store",
+      "env": {
+        "EXPO_PUBLIC_TIKI_ENABLED": "true"
+      }
     }
   },
   "submit": {
     "production": {
       "ios": {
         "ascAppId": "6798430123"
+      }
+    },
+    "testflight-internal": {
+      "extends": "production",
+      "ios": {
+        "groups": [
+          "Team (Expo)"
+        ]
       }
     }
   }

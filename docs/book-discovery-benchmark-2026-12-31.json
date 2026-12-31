@@ -1,0 +1,1289 @@
+{
+  "evaluatedAt": "2026-12-31T16:45:31.335Z",
+  "rows": [
+    {
+      "query": "Dám bị ghét",
+      "provider": "tiki",
+      "requests": 2,
+      "statuses": [
+        200,
+        200
+      ],
+      "rawResults": 12,
+      "repeatedTitles": 2,
+      "durationMs": 686,
+      "normalizedResults": 4,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": null,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": null,
+        "externalId": "137467593",
+        "metadataSource": "tiki",
+        "title": "Dám Bị Ghét",
+        "author": null,
+        "authors": [],
+        "language": "vi",
+        "publisher": "Nhà Xuất Bản Hội Nhà Văn",
+        "isbn": null,
+        "coverUrl": "https://salt.tikicdn.com/cache/w1200/ts/product/9a/c2/cd/54a5365e43e1dedefc01ca3d8d539c7c.jpg",
+        "coverSource": "tiki",
+        "pageCount": null
+      },
+      "error": null
+    },
+    {
+      "query": "Dám bị ghét",
+      "provider": "google-books",
+      "requests": 1,
+      "statuses": [
+        200
+      ],
+      "rawResults": 3,
+      "repeatedTitles": 2,
+      "durationMs": 1162,
+      "normalizedResults": null,
+      "titleMatch": true,
+      "editionLanguage": "en",
+      "authorMatch": true,
+      "coverAvailable": false,
+      "book": {
+        "googleBooksId": "E3wDugEACAAJ",
+        "externalId": "E3wDugEACAAJ",
+        "metadataSource": "google-books",
+        "coverSource": null,
+        "authors": [
+          "Ichirō Kishimi",
+          "Fumitake Koga"
+        ],
+        "publisher": null,
+        "title": "Dám bị ghét",
+        "author": "Ichirō Kishimi",
+        "coverUrl": null,
+        "isbn": "6045989635",
+        "pageCount": 333,
+        "language": "en"
+      },
+      "error": null
+    },
+    {
+      "query": "Dam bi ghet",
+      "provider": "tiki",
+      "requests": 2,
+      "statuses": [
+        200,
+        200
+      ],
+      "rawResults": 12,
+      "repeatedTitles": 3,
+      "durationMs": 699,
+      "normalizedResults": 6,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": null,
+        "externalId": "1476937",
+        "metadataSource": "tiki",
+        "title": "Dám Bị Ghét",
+        "author": "Koga Fumitake",
+        "authors": [
+          "Koga Fumitake",
+          "Kishimi Ichiro"
+        ],
+        "language": "vi",
+        "publisher": "Nhà Xuất Bản Lao Động",
+        "isbn": null,
+        "coverUrl": "https://salt.tikicdn.com/cache/w1200/ts/product/74/11/ff/6304c47fec56e6f0b2110be65af0c7c2.jpg",
+        "coverSource": "tiki",
+        "pageCount": 336
+      },
+      "error": null
+    },
+    {
+      "query": "Dam bi ghet",
+      "provider": "google-books",
+      "requests": 1,
+      "statuses": [
+        200
+      ],
+      "rawResults": 2,
+      "repeatedTitles": 0,
+      "durationMs": 461,
+      "normalizedResults": null,
+      "titleMatch": false,
+      "editionLanguage": null,
+      "authorMatch": null,
+      "coverAvailable": false,
+      "book": null,
+      "error": null
+    },
+    {
+      "query": "Bức tranh kỳ quái",
+      "provider": "tiki",
+      "requests": 2,
+      "statuses": [
+        200,
+        200
+      ],
+      "rawResults": 12,
+      "repeatedTitles": 4,
+      "durationMs": 646,
+      "normalizedResults": 4,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": null,
+        "externalId": "271808190",
+        "metadataSource": "tiki",
+        "title": "Bức Tranh Kỳ Quái",
+        "author": "Uketsu",
+        "authors": [
+          "Uketsu"
+        ],
+        "language": "vi",
+        "publisher": "Nhà Xuất Bản Phụ Nữ",
+        "isbn": null,
+        "coverUrl": "https://salt.tikicdn.com/cache/w1200/media/catalog/product/product/2f/59/52/06aaef4e7a2e0ee7474bfb6670173c66.jpg",
+        "coverSource": "tiki",
+        "pageCount": 388
+      },
+      "error": null
+    },
+    {
+      "query": "Bức tranh kỳ quái",
+      "provider": "google-books",
+      "requests": 1,
+      "statuses": [
+        200
+      ],
+      "rawResults": 1,
+      "repeatedTitles": 0,
+      "durationMs": 929,
+      "normalizedResults": null,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": false,
+      "book": {
+        "googleBooksId": "wJzM0QEACAAJ",
+        "externalId": "wJzM0QEACAAJ",
+        "metadataSource": "google-books",
+        "coverSource": null,
+        "authors": [
+          "Uketsu"
+        ],
+        "publisher": null,
+        "title": "Bức tranh kỳ quái",
+        "author": "Uketsu",
+        "coverUrl": null,
+        "isbn": "6045656210",
+        "pageCount": null,
+        "language": "vi"
+      },
+      "error": null
+    },
+    {
+      "query": "Buc tranh ky quai",
+      "provider": "tiki",
+      "requests": 2,
+      "statuses": [
+        200,
+        200
+      ],
+      "rawResults": 12,
+      "repeatedTitles": 2,
+      "durationMs": 258,
+      "normalizedResults": 4,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": null,
+        "externalId": "271808190",
+        "metadataSource": "tiki",
+        "title": "Bức Tranh Kỳ Quái",
+        "author": "Uketsu",
+        "authors": [
+          "Uketsu"
+        ],
+        "language": "vi",
+        "publisher": "Nhà Xuất Bản Phụ Nữ",
+        "isbn": null,
+        "coverUrl": "https://salt.tikicdn.com/cache/w1200/media/catalog/product/product/2f/59/52/06aaef4e7a2e0ee7474bfb6670173c66.jpg",
+        "coverSource": "tiki",
+        "pageCount": 388
+      },
+      "error": null
+    },
+    {
+      "query": "Buc tranh ky quai",
+      "provider": "google-books",
+      "requests": 1,
+      "statuses": [
+        200
+      ],
+      "rawResults": 0,
+      "repeatedTitles": 0,
+      "durationMs": 435,
+      "normalizedResults": null,
+      "titleMatch": false,
+      "editionLanguage": null,
+      "authorMatch": null,
+      "coverAvailable": false,
+      "book": null,
+      "error": null
+    },
+    {
+      "query": "Cho tôi xin một vé đi tuổi thơ",
+      "provider": "tiki",
+      "requests": 2,
+      "statuses": [
+        200,
+        200
+      ],
+      "rawResults": 12,
+      "repeatedTitles": 2,
+      "durationMs": 661,
+      "normalizedResults": 8,
+      "titleMatch": false,
+      "editionLanguage": null,
+      "authorMatch": null,
+      "coverAvailable": false,
+      "book": null,
+      "error": null
+    },
+    {
+      "query": "Cho tôi xin một vé đi tuổi thơ",
+      "provider": "google-books",
+      "requests": 1,
+      "statuses": [
+        200
+      ],
+      "rawResults": 3,
+      "repeatedTitles": 2,
+      "durationMs": 1145,
+      "normalizedResults": null,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": "H99gxeB73skC",
+        "externalId": "H99gxeB73skC",
+        "metadataSource": "google-books",
+        "coverSource": "google-books",
+        "authors": [
+          "Nhật Ánh Nguyễn"
+        ],
+        "publisher": null,
+        "title": "Cho tôi xin một vé đi tuổi thơ",
+        "author": "Nhật Ánh Nguyễn",
+        "coverUrl": "https://books.google.com/books/content?id=H99gxeB73skC&printsec=frontcover&img=1&zoom=1&source=gbs_api",
+        "isbn": null,
+        "pageCount": 222,
+        "language": "vi"
+      },
+      "error": null
+    },
+    {
+      "query": "Cho toi xin mot ve di tuoi tho",
+      "provider": "tiki",
+      "requests": 2,
+      "statuses": [
+        200,
+        200
+      ],
+      "rawResults": 12,
+      "repeatedTitles": 0,
+      "durationMs": 787,
+      "normalizedResults": 4,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": null,
+        "externalId": "85350807",
+        "metadataSource": "tiki",
+        "title": "Cho Tôi Xin Một Vé Đi Tuổi Thơ (Phiên Bản Đặc Biệt)",
+        "author": "Nguyễn Nhật Ánh",
+        "authors": [
+          "Nguyễn Nhật Ánh"
+        ],
+        "language": "vi",
+        "publisher": "NXB Trẻ",
+        "isbn": null,
+        "coverUrl": "https://salt.tikicdn.com/cache/w1200/media/catalog/product/product/a0/a3/2b/006dac88a54de6057ebc9e922069d2bd.jpg",
+        "coverSource": "tiki",
+        "pageCount": 200
+      },
+      "error": null
+    },
+    {
+      "query": "Cho toi xin mot ve di tuoi tho",
+      "provider": "google-books",
+      "requests": 1,
+      "statuses": [
+        200
+      ],
+      "rawResults": 0,
+      "repeatedTitles": 0,
+      "durationMs": 1093,
+      "normalizedResults": null,
+      "titleMatch": false,
+      "editionLanguage": null,
+      "authorMatch": null,
+      "coverAvailable": false,
+      "book": null,
+      "error": null
+    },
+    {
+      "query": "Tư duy nhanh và chậm",
+      "provider": "tiki",
+      "requests": 2,
+      "statuses": [
+        200,
+        200
+      ],
+      "rawResults": 12,
+      "repeatedTitles": 4,
+      "durationMs": 229,
+      "normalizedResults": 9,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": false,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": null,
+        "externalId": "273904837",
+        "metadataSource": "tiki",
+        "title": "Tư Duy Nhanh Và Chậm",
+        "author": "Phillip Kerr",
+        "authors": [
+          "Phillip Kerr"
+        ],
+        "language": "vi",
+        "publisher": "Nhà Xuất Bản Thế Giới",
+        "isbn": null,
+        "coverUrl": "https://salt.tikicdn.com/cache/w1200/ts/product/d2/5a/00/479b787ba33d3933c0619ea2441e2a7d.png",
+        "coverSource": "tiki",
+        "pageCount": 612
+      },
+      "error": null
+    },
+    {
+      "query": "Tư duy nhanh và chậm",
+      "provider": "google-books",
+      "requests": 1,
+      "statuses": [
+        200
+      ],
+      "rawResults": 5,
+      "repeatedTitles": 2,
+      "durationMs": 945,
+      "normalizedResults": null,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": "yjcWEQAAQBAJ",
+        "externalId": "yjcWEQAAQBAJ",
+        "metadataSource": "google-books",
+        "coverSource": "google-books",
+        "authors": [
+          "Daniel Kahneman"
+        ],
+        "publisher": "Alpha Books",
+        "title": "Tư Duy Nhanh Và Chậm",
+        "author": "Daniel Kahneman",
+        "coverUrl": "https://books.google.com/books/content?id=yjcWEQAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
+        "isbn": null,
+        "pageCount": 612,
+        "language": "vi"
+      },
+      "error": null
+    },
+    {
+      "query": "Tu duy nhanh va cham",
+      "provider": "tiki",
+      "requests": 2,
+      "statuses": [
+        200,
+        200
+      ],
+      "rawResults": 12,
+      "repeatedTitles": 4,
+      "durationMs": 286,
+      "normalizedResults": 9,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": false,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": null,
+        "externalId": "273904837",
+        "metadataSource": "tiki",
+        "title": "Tư Duy Nhanh Và Chậm",
+        "author": "Phillip Kerr",
+        "authors": [
+          "Phillip Kerr"
+        ],
+        "language": "vi",
+        "publisher": "Nhà Xuất Bản Thế Giới",
+        "isbn": null,
+        "coverUrl": "https://salt.tikicdn.com/cache/w1200/ts/product/d2/5a/00/479b787ba33d3933c0619ea2441e2a7d.png",
+        "coverSource": "tiki",
+        "pageCount": 612
+      },
+      "error": null
+    },
+    {
+      "query": "Tu duy nhanh va cham",
+      "provider": "google-books",
+      "requests": 1,
+      "statuses": [
+        200
+      ],
+      "rawResults": 1,
+      "repeatedTitles": 0,
+      "durationMs": 970,
+      "normalizedResults": null,
+      "titleMatch": false,
+      "editionLanguage": null,
+      "authorMatch": null,
+      "coverAvailable": false,
+      "book": null,
+      "error": null
+    },
+    {
+      "query": "Hoàng tử bé",
+      "provider": "tiki",
+      "requests": 2,
+      "statuses": [
+        200,
+        200
+      ],
+      "rawResults": 12,
+      "repeatedTitles": 1,
+      "durationMs": 216,
+      "normalizedResults": 5,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": null,
+        "externalId": "262590359",
+        "metadataSource": "tiki",
+        "title": "Hoàng Tử Bé",
+        "author": "Antoine De Saint-Exupéry",
+        "authors": [
+          "Antoine De Saint-Exupéry"
+        ],
+        "language": "vi",
+        "publisher": "Nhà Xuất Bản Kim Đồng",
+        "isbn": null,
+        "coverUrl": "https://salt.tikicdn.com/cache/w1200/media/catalog/product/product/d0/ba/09/17804041c2830c092d9b2278b8be9b58.jpg",
+        "coverSource": "tiki",
+        "pageCount": 112
+      },
+      "error": null
+    },
+    {
+      "query": "Hoàng tử bé",
+      "provider": "google-books",
+      "requests": 1,
+      "statuses": [
+        200
+      ],
+      "rawResults": 8,
+      "repeatedTitles": 3,
+      "durationMs": 388,
+      "normalizedResults": null,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": false,
+      "book": {
+        "googleBooksId": "x18S0AEACAAJ",
+        "externalId": "x18S0AEACAAJ",
+        "metadataSource": "google-books",
+        "coverSource": null,
+        "authors": [
+          "Antoine de Saint-Exupéry"
+        ],
+        "publisher": null,
+        "title": "Hoàng tử bé",
+        "author": "Antoine de Saint-Exupéry",
+        "coverUrl": null,
+        "isbn": "6043295970",
+        "pageCount": null,
+        "language": "vi"
+      },
+      "error": null
+    },
+    {
+      "query": "Hoang tu be",
+      "provider": "tiki",
+      "requests": 2,
+      "statuses": [
+        200,
+        200
+      ],
+      "rawResults": 12,
+      "repeatedTitles": 1,
+      "durationMs": 677,
+      "normalizedResults": 5,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": null,
+        "externalId": "262590359",
+        "metadataSource": "tiki",
+        "title": "Hoàng Tử Bé",
+        "author": "Antoine De Saint-Exupéry",
+        "authors": [
+          "Antoine De Saint-Exupéry"
+        ],
+        "language": "vi",
+        "publisher": "Nhà Xuất Bản Kim Đồng",
+        "isbn": null,
+        "coverUrl": "https://salt.tikicdn.com/cache/w1200/media/catalog/product/product/d0/ba/09/17804041c2830c092d9b2278b8be9b58.jpg",
+        "coverSource": "tiki",
+        "pageCount": 112
+      },
+      "error": null
+    },
+    {
+      "query": "Hoang tu be",
+      "provider": "google-books",
+      "requests": 1,
+      "statuses": [
+        200
+      ],
+      "rawResults": 1,
+      "repeatedTitles": 0,
+      "durationMs": 933,
+      "normalizedResults": null,
+      "titleMatch": false,
+      "editionLanguage": null,
+      "authorMatch": null,
+      "coverAvailable": false,
+      "book": null,
+      "error": null
+    },
+    {
+      "query": "Nhà giả kim",
+      "provider": "tiki",
+      "requests": 2,
+      "statuses": [
+        200,
+        200
+      ],
+      "rawResults": 12,
+      "repeatedTitles": 3,
+      "durationMs": 170,
+      "normalizedResults": 9,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": null,
+        "externalId": "52789367",
+        "metadataSource": "tiki",
+        "title": "Nhà Giả Kim (Tái Bản)",
+        "author": "Paulo Coelho",
+        "authors": [
+          "Paulo Coelho"
+        ],
+        "language": "vi",
+        "publisher": "Nhà Xuất Bản Hà Nội",
+        "isbn": null,
+        "coverUrl": "https://salt.tikicdn.com/cache/w1200/media/catalog/product/product/45/3b/fc/aa81d0a534b45706ae1eee1e344e80d9.jpg",
+        "coverSource": "tiki",
+        "pageCount": 228
+      },
+      "error": null
+    },
+    {
+      "query": "Nhà giả kim",
+      "provider": "google-books",
+      "requests": 1,
+      "statuses": [
+        200
+      ],
+      "rawResults": 6,
+      "repeatedTitles": 5,
+      "durationMs": 963,
+      "normalizedResults": null,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": false,
+      "coverAvailable": false,
+      "book": {
+        "googleBooksId": "n0BMoAEACAAJ",
+        "externalId": "n0BMoAEACAAJ",
+        "metadataSource": "google-books",
+        "coverSource": null,
+        "authors": [
+          "Michael Scott"
+        ],
+        "publisher": null,
+        "title": "Nhà giả kim",
+        "author": "Michael Scott",
+        "coverUrl": null,
+        "isbn": "6041007447",
+        "pageCount": 467,
+        "language": "vi"
+      },
+      "error": null
+    },
+    {
+      "query": "Nha gia kim",
+      "provider": "tiki",
+      "requests": 2,
+      "statuses": [
+        200,
+        200
+      ],
+      "rawResults": 12,
+      "repeatedTitles": 3,
+      "durationMs": 646,
+      "normalizedResults": 8,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": null,
+        "externalId": "52789367",
+        "metadataSource": "tiki",
+        "title": "Nhà Giả Kim (Tái Bản)",
+        "author": "Paulo Coelho",
+        "authors": [
+          "Paulo Coelho"
+        ],
+        "language": "vi",
+        "publisher": "Nhà Xuất Bản Hà Nội",
+        "isbn": null,
+        "coverUrl": "https://salt.tikicdn.com/cache/w1200/media/catalog/product/product/45/3b/fc/aa81d0a534b45706ae1eee1e344e80d9.jpg",
+        "coverSource": "tiki",
+        "pageCount": 228
+      },
+      "error": null
+    },
+    {
+      "query": "Nha gia kim",
+      "provider": "google-books",
+      "requests": 1,
+      "statuses": [
+        200
+      ],
+      "rawResults": 1,
+      "repeatedTitles": 0,
+      "durationMs": 944,
+      "normalizedResults": null,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": null,
+      "coverAvailable": false,
+      "book": {
+        "googleBooksId": "fS9vjwEACAAJ",
+        "externalId": "fS9vjwEACAAJ",
+        "metadataSource": "google-books",
+        "coverSource": null,
+        "authors": [],
+        "publisher": null,
+        "title": "Nha gia kim",
+        "author": null,
+        "coverUrl": null,
+        "isbn": null,
+        "pageCount": 467,
+        "language": "vi"
+      },
+      "error": null
+    },
+    {
+      "query": "Cây cam ngọt của tôi",
+      "provider": "tiki",
+      "requests": 2,
+      "statuses": [
+        200,
+        200
+      ],
+      "rawResults": 12,
+      "repeatedTitles": 7,
+      "durationMs": 207,
+      "normalizedResults": 12,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": null,
+        "externalId": "74021317",
+        "metadataSource": "tiki",
+        "title": "Cây Cam Ngọt Của Tôi",
+        "author": "José Mauro de Vasconcelos",
+        "authors": [
+          "José Mauro de Vasconcelos"
+        ],
+        "language": "vi",
+        "publisher": "Nhà Xuất Bản Hội Nhà Văn",
+        "isbn": null,
+        "coverUrl": "https://salt.tikicdn.com/cache/w1200/media/catalog/product/product/5e/18/24/2a6154ba08df6ce6161c13f4303fa19e.jpg",
+        "coverSource": "tiki",
+        "pageCount": 244
+      },
+      "error": null
+    },
+    {
+      "query": "Cây cam ngọt của tôi",
+      "provider": "google-books",
+      "requests": 1,
+      "statuses": [
+        200
+      ],
+      "rawResults": 2,
+      "repeatedTitles": 1,
+      "durationMs": 967,
+      "normalizedResults": null,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": false,
+      "book": {
+        "googleBooksId": "fmX70AEACAAJ",
+        "externalId": "fmX70AEACAAJ",
+        "metadataSource": "google-books",
+        "coverSource": null,
+        "authors": [
+          "José Mauro de Vasconcelos"
+        ],
+        "publisher": null,
+        "title": "Cây cam ngọt của tôi",
+        "author": "José Mauro de Vasconcelos",
+        "coverUrl": null,
+        "isbn": "6043068125",
+        "pageCount": null,
+        "language": "vi"
+      },
+      "error": null
+    },
+    {
+      "query": "Cay cam ngot cua toi",
+      "provider": "tiki",
+      "requests": 2,
+      "statuses": [
+        200,
+        200
+      ],
+      "rawResults": 12,
+      "repeatedTitles": 6,
+      "durationMs": 415,
+      "normalizedResults": 11,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": null,
+        "externalId": "74021317",
+        "metadataSource": "tiki",
+        "title": "Cây Cam Ngọt Của Tôi",
+        "author": "José Mauro de Vasconcelos",
+        "authors": [
+          "José Mauro de Vasconcelos"
+        ],
+        "language": "vi",
+        "publisher": "Nhà Xuất Bản Hội Nhà Văn",
+        "isbn": null,
+        "coverUrl": "https://salt.tikicdn.com/cache/w1200/media/catalog/product/product/5e/18/24/2a6154ba08df6ce6161c13f4303fa19e.jpg",
+        "coverSource": "tiki",
+        "pageCount": 244
+      },
+      "error": null
+    },
+    {
+      "query": "Cay cam ngot cua toi",
+      "provider": "google-books",
+      "requests": 1,
+      "statuses": [
+        200
+      ],
+      "rawResults": 1,
+      "repeatedTitles": 0,
+      "durationMs": 1143,
+      "normalizedResults": null,
+      "titleMatch": false,
+      "editionLanguage": null,
+      "authorMatch": null,
+      "coverAvailable": false,
+      "book": null,
+      "error": null
+    },
+    {
+      "query": "Rừng Na Uy",
+      "provider": "tiki",
+      "requests": 2,
+      "statuses": [
+        200,
+        200
+      ],
+      "rawResults": 12,
+      "repeatedTitles": 2,
+      "durationMs": 666,
+      "normalizedResults": 5,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": null,
+        "externalId": "180224140",
+        "metadataSource": "tiki",
+        "title": "Rừng Na Uy",
+        "author": "Haruki Murakami",
+        "authors": [
+          "Haruki Murakami"
+        ],
+        "language": "vi",
+        "publisher": "Nhà Xuất Bản Đại Học Quốc Gia Hà Nội",
+        "isbn": null,
+        "coverUrl": "https://salt.tikicdn.com/cache/w1200/ts/product/07/47/18/c2b4715eb2e56d0e33f4b6788532b182.jpg",
+        "coverSource": "tiki",
+        "pageCount": null
+      },
+      "error": null
+    },
+    {
+      "query": "Rừng Na Uy",
+      "provider": "google-books",
+      "requests": 1,
+      "statuses": [
+        200
+      ],
+      "rawResults": 4,
+      "repeatedTitles": 3,
+      "durationMs": 989,
+      "normalizedResults": null,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": false,
+      "book": {
+        "googleBooksId": "QMePNAAACAAJ",
+        "externalId": "QMePNAAACAAJ",
+        "metadataSource": "google-books",
+        "coverSource": null,
+        "authors": [
+          "Haruki Murakami"
+        ],
+        "publisher": null,
+        "title": "Rừng Na-uy",
+        "author": "Haruki Murakami",
+        "coverUrl": null,
+        "isbn": null,
+        "pageCount": 554,
+        "language": "vi"
+      },
+      "error": null
+    },
+    {
+      "query": "Rung Na Uy",
+      "provider": "tiki",
+      "requests": 2,
+      "statuses": [
+        200,
+        200
+      ],
+      "rawResults": 12,
+      "repeatedTitles": 1,
+      "durationMs": 562,
+      "normalizedResults": 5,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": null,
+        "externalId": "180224140",
+        "metadataSource": "tiki",
+        "title": "Rừng Na Uy",
+        "author": "Haruki Murakami",
+        "authors": [
+          "Haruki Murakami"
+        ],
+        "language": "vi",
+        "publisher": "Nhà Xuất Bản Đại Học Quốc Gia Hà Nội",
+        "isbn": null,
+        "coverUrl": "https://salt.tikicdn.com/cache/w1200/ts/product/07/47/18/c2b4715eb2e56d0e33f4b6788532b182.jpg",
+        "coverSource": "tiki",
+        "pageCount": null
+      },
+      "error": null
+    },
+    {
+      "query": "Rung Na Uy",
+      "provider": "google-books",
+      "requests": 1,
+      "statuses": [
+        200
+      ],
+      "rawResults": 0,
+      "repeatedTitles": 0,
+      "durationMs": 975,
+      "normalizedResults": null,
+      "titleMatch": false,
+      "editionLanguage": null,
+      "authorMatch": null,
+      "coverAvailable": false,
+      "book": null,
+      "error": null
+    },
+    {
+      "query": "Không gia đình",
+      "provider": "tiki",
+      "requests": 2,
+      "statuses": [
+        200,
+        200
+      ],
+      "rawResults": 12,
+      "repeatedTitles": 4,
+      "durationMs": 229,
+      "normalizedResults": 7,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": null,
+        "externalId": "195545332",
+        "metadataSource": "tiki",
+        "title": "Không Gia Đình",
+        "author": "Hector Malot",
+        "authors": [
+          "Hector Malot"
+        ],
+        "language": "vi",
+        "publisher": "Nhà Xuất Bản Văn Học",
+        "isbn": null,
+        "coverUrl": "https://salt.tikicdn.com/cache/w1200/media/catalog/product/product/18/0f/10/d88b72c75541b04821713543e340d055.jpg",
+        "coverSource": "tiki",
+        "pageCount": 664
+      },
+      "error": null
+    },
+    {
+      "query": "Không gia đình",
+      "provider": "google-books",
+      "requests": 1,
+      "statuses": [
+        200
+      ],
+      "rawResults": 8,
+      "repeatedTitles": 7,
+      "durationMs": 402,
+      "normalizedResults": null,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": false,
+      "book": {
+        "googleBooksId": "-9N_0QEACAAJ",
+        "externalId": "-9N_0QEACAAJ",
+        "metadataSource": "google-books",
+        "coverSource": null,
+        "authors": [
+          "Hector Malot"
+        ],
+        "publisher": null,
+        "title": "Không gia đình",
+        "author": "Hector Malot",
+        "coverUrl": null,
+        "isbn": "6043943778",
+        "pageCount": null,
+        "language": "vi"
+      },
+      "error": null
+    },
+    {
+      "query": "Khong gia dinh",
+      "provider": "tiki",
+      "requests": 2,
+      "statuses": [
+        200,
+        200
+      ],
+      "rawResults": 12,
+      "repeatedTitles": 4,
+      "durationMs": 422,
+      "normalizedResults": 7,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": null,
+        "externalId": "195545332",
+        "metadataSource": "tiki",
+        "title": "Không Gia Đình",
+        "author": "Hector Malot",
+        "authors": [
+          "Hector Malot"
+        ],
+        "language": "vi",
+        "publisher": "Nhà Xuất Bản Văn Học",
+        "isbn": null,
+        "coverUrl": "https://salt.tikicdn.com/cache/w1200/media/catalog/product/product/18/0f/10/d88b72c75541b04821713543e340d055.jpg",
+        "coverSource": "tiki",
+        "pageCount": 664
+      },
+      "error": null
+    },
+    {
+      "query": "Khong gia dinh",
+      "provider": "google-books",
+      "requests": 1,
+      "statuses": [
+        200
+      ],
+      "rawResults": 1,
+      "repeatedTitles": 0,
+      "durationMs": 362,
+      "normalizedResults": null,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": false,
+      "book": {
+        "googleBooksId": "EUHBtgAACAAJ",
+        "externalId": "EUHBtgAACAAJ",
+        "metadataSource": "google-books",
+        "coverSource": null,
+        "authors": [
+          "Hector Malot"
+        ],
+        "publisher": null,
+        "title": "Khong gia dinh",
+        "author": "Hector Malot",
+        "coverUrl": null,
+        "isbn": null,
+        "pageCount": null,
+        "language": "vi"
+      },
+      "error": null
+    },
+    {
+      "query": "Đắc nhân tâm",
+      "provider": "tiki",
+      "requests": 2,
+      "statuses": [
+        200,
+        200
+      ],
+      "rawResults": 12,
+      "repeatedTitles": 3,
+      "durationMs": 730,
+      "normalizedResults": 6,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": null,
+        "externalId": "263515801",
+        "metadataSource": "tiki",
+        "title": "Đắc Nhân Tâm",
+        "author": "Dale Carnegie",
+        "authors": [
+          "Dale Carnegie"
+        ],
+        "language": "vi",
+        "publisher": "Nhà Xuất Bản Dân Trí",
+        "isbn": null,
+        "coverUrl": "https://salt.tikicdn.com/cache/w1200/ts/product/e2/5f/61/cec03a60497f8c4ab14cb622540c8b9f.png",
+        "coverSource": "tiki",
+        "pageCount": 368
+      },
+      "error": null
+    },
+    {
+      "query": "Đắc nhân tâm",
+      "provider": "google-books",
+      "requests": 1,
+      "statuses": [
+        200
+      ],
+      "rawResults": 8,
+      "repeatedTitles": 2,
+      "durationMs": 454,
+      "normalizedResults": null,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": "eqjvDwAAQBAJ",
+        "externalId": "eqjvDwAAQBAJ",
+        "metadataSource": "google-books",
+        "coverSource": "google-books",
+        "authors": [
+          "Dale Carnegie"
+        ],
+        "publisher": "First News",
+        "title": "Đắc Nhân Tâm",
+        "author": "Dale Carnegie",
+        "coverUrl": "https://books.google.com/books/content?id=eqjvDwAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
+        "isbn": null,
+        "pageCount": 320,
+        "language": "vi"
+      },
+      "error": null
+    },
+    {
+      "query": "dac nhan tam",
+      "provider": "tiki",
+      "requests": 2,
+      "statuses": [
+        200,
+        200
+      ],
+      "rawResults": 12,
+      "repeatedTitles": 3,
+      "durationMs": 172,
+      "normalizedResults": 6,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": null,
+        "externalId": "263515801",
+        "metadataSource": "tiki",
+        "title": "Đắc Nhân Tâm",
+        "author": "Dale Carnegie",
+        "authors": [
+          "Dale Carnegie"
+        ],
+        "language": "vi",
+        "publisher": "Nhà Xuất Bản Dân Trí",
+        "isbn": null,
+        "coverUrl": "https://salt.tikicdn.com/cache/w1200/ts/product/e2/5f/61/cec03a60497f8c4ab14cb622540c8b9f.png",
+        "coverSource": "tiki",
+        "pageCount": 368
+      },
+      "error": null
+    },
+    {
+      "query": "dac nhan tam",
+      "provider": "google-books",
+      "requests": 1,
+      "statuses": [
+        200
+      ],
+      "rawResults": 4,
+      "repeatedTitles": 1,
+      "durationMs": 483,
+      "normalizedResults": null,
+      "titleMatch": true,
+      "editionLanguage": "vi",
+      "authorMatch": true,
+      "coverAvailable": false,
+      "book": {
+        "googleBooksId": "nciyswEACAAJ",
+        "externalId": "nciyswEACAAJ",
+        "metadataSource": "google-books",
+        "coverSource": null,
+        "authors": [
+          "Dale Carnegie"
+        ],
+        "publisher": null,
+        "title": "Dac nhan tam",
+        "author": "Dale Carnegie",
+        "coverUrl": null,
+        "isbn": null,
+        "pageCount": 316,
+        "language": "vi"
+      },
+      "error": null
+    },
+    {
+      "query": "Dune",
+      "provider": "google-books",
+      "requests": 1,
+      "statuses": [
+        200
+      ],
+      "rawResults": 8,
+      "repeatedTitles": 1,
+      "durationMs": 424,
+      "normalizedResults": null,
+      "titleMatch": true,
+      "editionLanguage": "sv",
+      "authorMatch": true,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": "o7EDEAAAQBAJ",
+        "externalId": "o7EDEAAAQBAJ",
+        "metadataSource": "google-books",
+        "coverSource": "google-books",
+        "authors": [
+          "Frank Herbert"
+        ],
+        "publisher": "Modernista",
+        "title": "Dune",
+        "author": "Frank Herbert",
+        "coverUrl": "https://books.google.com/books/content?id=o7EDEAAAQBAJ&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api",
+        "isbn": "9789178934768",
+        "pageCount": 674,
+        "language": "sv"
+      },
+      "error": null
+    },
+    {
+      "query": "Thinking, Fast and Slow",
+      "provider": "google-books",
+      "requests": 1,
+      "statuses": [
+        200
+      ],
+      "rawResults": 8,
+      "repeatedTitles": 2,
+      "durationMs": 445,
+      "normalizedResults": null,
+      "titleMatch": true,
+      "editionLanguage": "en",
+      "authorMatch": true,
+      "coverAvailable": true,
+      "book": {
+        "googleBooksId": "AV9x8XakdV0C",
+        "externalId": "AV9x8XakdV0C",
+        "metadataSource": "google-books",
+        "coverSource": "google-books",
+        "authors": [
+          "Daniel Kahneman"
+        ],
+        "publisher": "Penguin UK",
+        "title": "Thinking, Fast and Slow",
+        "author": "Daniel Kahneman",
+        "coverUrl": "https://books.google.com/books/content?id=AV9x8XakdV0C&printsec=frontcover&img=1&zoom=1&source=gbs_api",
+        "isbn": "9780141033570",
+        "pageCount": 610,
+        "language": "en"
+      },
+      "error": null
+    }
+  ]
+}
