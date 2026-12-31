@@ -73,3 +73,17 @@ test.each(['markdown', 'json'] as const)('exports a real %s file with matching s
 test('Markdown handles a book without notes', () => {
   expect(bookToMarkdown({ ...backup, sessions: [] })).toContain('No reading notes yet.');
 });
+
+test('optional provider provenance survives JSON export and import', async () => {
+  const discoveryMetadata = { metadataSource: 'google-books', externalId: 'g1', language: 'vi',
+    authors: ['Kishimi Ichiro', 'Koga Fumitake'], publisher: 'NXB', coverSource: 'tiki' };
+  const book = { ...backup.book, discoveryMetadata };
+  (getBookById as jest.Mock).mockReturnValue(book);
+  (getSessionsByBookId as jest.Mock).mockReturnValue([]);
+  await exportBook(1, 'json');
+  const content = (FileSystem.writeAsStringAsync as jest.Mock).mock.calls.slice(-1)[0][1];
+  expect(JSON.parse(content).book.discoveryMetadata).toEqual(discoveryMetadata);
+  (FileSystem.readAsStringAsync as jest.Mock).mockResolvedValue(content);
+  await importBook();
+  expect(insertBook).toHaveBeenLastCalledWith({ ...backup.book, ...discoveryMetadata }, expect.anything());
+});

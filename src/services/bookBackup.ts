@@ -10,6 +10,7 @@ import {
 } from '../db/database';
 import { findMatchingBook } from './matchBook';
 import { NoteBlock } from '../types/note';
+import type { DiscoveryMetadata } from './bookProvider';
 
 export type BookBackup = {
   version: 2;
@@ -21,6 +22,7 @@ export type BookBackup = {
     googleBooksId: string | null;
     description: string | null;
     pageCount: number | null;
+    discoveryMetadata?: DiscoveryMetadata | null;
   };
   sessions: {
     note: NoteBlock[] | null;
@@ -66,6 +68,7 @@ export async function exportBook(bookId: number, format: ExportFormat = 'markdow
       googleBooksId: book.googleBooksId,
       description: book.description,
       pageCount: book.pageCount,
+      ...(book.discoveryMetadata ? { discoveryMetadata: book.discoveryMetadata } : {}),
     },
     sessions: sessions.map(s => ({
       note: s.note,
@@ -124,6 +127,7 @@ export async function importBook(): Promise<ImportResult> {
   } else {
     bookId = insertBook(
       {
+        ...backup.book.discoveryMetadata,
         googleBooksId: backup.book.googleBooksId,
         title: backup.book.title,
         author: backup.book.author,
